@@ -1,0 +1,693 @@
+{
+  "meta": {
+    "updated_at": "2026-12-13T09:54:16.270581+00:00",
+    "stores": {
+      "magnit": {
+        "status": "ok",
+        "updated_count": 32,
+        "errors": []
+      },
+      "monetka": {
+        "status": "cached",
+        "updated_count": 0,
+        "errors": [
+          "Стартовый снимок цен до первого запуска update_prices.py"
+        ]
+      }
+    }
+  },
+  "products": [
+    {
+      "id": "chicken_fillet",
+      "magnit": {
+        "name": "Филе куриное Огонёк",
+        "pack_price": 389.97,
+        "weight_g": 1000,
+        "price_per_100g": 39.0,
+        "prev_price_per_100g": 41.5,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Филе цыпленка-бройлера охлажденное",
+        "pack_price": 312.0,
+        "weight_g": 800,
+        "price_per_100g": 39.0,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "chicken_thigh",
+      "magnit": {
+        "name": "Филе бедра куриного охлажденное",
+        "pack_price": 252.0,
+        "weight_g": 900,
+        "price_per_100g": 28.0,
+        "prev_price_per_100g": 30.0,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Филе бедра цыпленка",
+        "pack_price": 239.0,
+        "weight_g": 850,
+        "price_per_100g": 28.12,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "eggs",
+      "magnit": {
+        "name": "Яйца куриные С1 10 шт",
+        "pack_price": 115.0,
+        "weight_g": 600,
+        "price_per_100g": 19.17,
+        "prev_price_per_100g": 21.0,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Яйца куриные С1 10 шт",
+        "pack_price": 112.0,
+        "weight_g": 600,
+        "price_per_100g": 18.67,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "cottage_cheese_5",
+      "magnit": {
+        "name": "Творог Хорошее дело 5% 300г",
+        "pack_price": 109.99,
+        "weight_g": 300,
+        "price_per_100g": 36.66,
+        "prev_price_per_100g": 42.0,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Творог 5% 200 г",
+        "pack_price": 79.0,
+        "weight_g": 200,
+        "price_per_100g": 39.5,
+        "prev_price_per_100g": 36.5,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "greek_yogurt",
+      "magnit": {
+        "name": "Йогурт греческий 2% 200 г",
+        "pack_price": 96.0,
+        "weight_g": 200,
+        "price_per_100g": 48.0,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Йогурт греческий натуральный 180 г",
+        "pack_price": 84.0,
+        "weight_g": 180,
+        "price_per_100g": 46.67,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "kefir",
+      "magnit": {
+        "name": "Кефир 2.5% 900 г",
+        "pack_price": 95.0,
+        "weight_g": 900,
+        "price_per_100g": 10.56,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Кефир 2.5% 900 мл",
+        "pack_price": 92.0,
+        "weight_g": 900,
+        "price_per_100g": 10.22,
+        "prev_price_per_100g": 11.2,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "canned_tuna",
+      "magnit": {
+        "name": "Тунец в собственном соку 185 г",
+        "pack_price": 139.0,
+        "weight_g": 185,
+        "price_per_100g": 75.14,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Тунец кусочками в с/с 185 г",
+        "pack_price": 135.0,
+        "weight_g": 185,
+        "price_per_100g": 72.97,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "canned_salmon",
+      "magnit": {
+        "name": "Горбуша натуральная 245 г",
+        "pack_price": 159.0,
+        "weight_g": 245,
+        "price_per_100g": 64.9,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Горбуша консервированная 245 г",
+        "pack_price": 155.0,
+        "weight_g": 245,
+        "price_per_100g": 63.27,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "turkey_fillet",
+      "magnit": {
+        "name": "Филе грудки индейки 600 г",
+        "pack_price": 312.0,
+        "weight_g": 600,
+        "price_per_100g": 52.0,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Филе индейки охлажденное 500 г",
+        "pack_price": 265.0,
+        "weight_g": 500,
+        "price_per_100g": 53.0,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "buckwheat",
+      "magnit": {
+        "name": "Гречка ядрица 800 г",
+        "pack_price": 89.0,
+        "weight_g": 800,
+        "price_per_100g": 11.13,
+        "prev_price_per_100g": 12.5,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Крупа гречневая 800 г",
+        "pack_price": 85.0,
+        "weight_g": 800,
+        "price_per_100g": 10.63,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "rice",
+      "magnit": {
+        "name": "Рис длиннозерный 800 г",
+        "pack_price": 104.0,
+        "weight_g": 800,
+        "price_per_100g": 13.0,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Рис шлифованный 800 г",
+        "pack_price": 99.0,
+        "weight_g": 800,
+        "price_per_100g": 12.38,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "oats",
+      "magnit": {
+        "name": "Хлопья овсяные Геркулес 500 г",
+        "pack_price": 54.0,
+        "weight_g": 500,
+        "price_per_100g": 10.8,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Геркулес овсяный 500 г",
+        "pack_price": 52.0,
+        "weight_g": 500,
+        "price_per_100g": 10.4,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "pasta",
+      "magnit": {
+        "name": "Макароны из тв. сортов 450 г",
+        "pack_price": 63.0,
+        "weight_g": 450,
+        "price_per_100g": 14.0,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Спагетти тв. сортов 450 г",
+        "pack_price": 59.0,
+        "weight_g": 450,
+        "price_per_100g": 13.11,
+        "prev_price_per_100g": 12.0,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "potatoes",
+      "magnit": {
+        "name": "Картофель свежий 1 кг",
+        "pack_price": 55.0,
+        "weight_g": 1000,
+        "price_per_100g": 5.5,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Картофель фасованный 1 кг",
+        "pack_price": 52.0,
+        "weight_g": 1000,
+        "price_per_100g": 5.2,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "lentils",
+      "magnit": {
+        "name": "Чечевица красная 450 г",
+        "pack_price": 108.0,
+        "weight_g": 450,
+        "price_per_100g": 24.0,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Чечевица красная 450 г",
+        "pack_price": 105.0,
+        "weight_g": 450,
+        "price_per_100g": 23.33,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "banana",
+      "magnit": {
+        "name": "Бананы 1 кг",
+        "pack_price": 149.0,
+        "weight_g": 1000,
+        "price_per_100g": 14.9,
+        "prev_price_per_100g": 16.5,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Бананы весовые 1 кг",
+        "pack_price": 145.0,
+        "weight_g": 1000,
+        "price_per_100g": 14.5,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "apple",
+      "magnit": {
+        "name": "Яблоки сезонные 1 кг",
+        "pack_price": 135.0,
+        "weight_g": 1000,
+        "price_per_100g": 13.5,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Яблоки свежие 1 кг",
+        "pack_price": 129.0,
+        "weight_g": 1000,
+        "price_per_100g": 12.9,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "cucumber",
+      "magnit": {
+        "name": "Огурцы свежие 500 г",
+        "pack_price": 89.0,
+        "weight_g": 500,
+        "price_per_100g": 17.8,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Огурцы короткоплодные 500 г",
+        "pack_price": 85.0,
+        "weight_g": 500,
+        "price_per_100g": 17.0,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "tomato",
+      "magnit": {
+        "name": "Томаты свежие 500 г",
+        "pack_price": 109.0,
+        "weight_g": 500,
+        "price_per_100g": 21.8,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Помидоры сливовидные 500 г",
+        "pack_price": 105.0,
+        "weight_g": 500,
+        "price_per_100g": 21.0,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "cabbage",
+      "magnit": {
+        "name": "Капуста белокочанная 1 кг",
+        "pack_price": 45.0,
+        "weight_g": 1000,
+        "price_per_100g": 4.5,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Капуста свежая 1 кг",
+        "pack_price": 42.0,
+        "weight_g": 1000,
+        "price_per_100g": 4.2,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "carrot",
+      "magnit": {
+        "name": "Морковь свежая 1 кг",
+        "pack_price": 55.0,
+        "weight_g": 1000,
+        "price_per_100g": 5.5,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Морковь мытая 1 кг",
+        "pack_price": 52.0,
+        "weight_g": 1000,
+        "price_per_100g": 5.2,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "onion",
+      "magnit": {
+        "name": "Лук репчатый 1 кг",
+        "pack_price": 52.0,
+        "weight_g": 1000,
+        "price_per_100g": 5.2,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Лук репчатый 1 кг",
+        "pack_price": 49.0,
+        "weight_g": 1000,
+        "price_per_100g": 4.9,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "frozen_veggies",
+      "magnit": {
+        "name": "Смесь овощная замороженная 400 г",
+        "pack_price": 125.0,
+        "weight_g": 400,
+        "price_per_100g": 31.25,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Овощи замороженные 400 г",
+        "pack_price": 119.0,
+        "weight_g": 400,
+        "price_per_100g": 29.75,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "cheese",
+      "magnit": {
+        "name": "Сыр Российский полутвердый 200 г",
+        "pack_price": 159.0,
+        "weight_g": 200,
+        "price_per_100g": 79.5,
+        "prev_price_per_100g": 86.0,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Сыр полутвердый 200 г",
+        "pack_price": 154.0,
+        "weight_g": 200,
+        "price_per_100g": 77.0,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "bread",
+      "magnit": {
+        "name": "Хлеб цельнозерновой 350 г",
+        "pack_price": 69.0,
+        "weight_g": 350,
+        "price_per_100g": 19.71,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Хлеб зерновой 350 г",
+        "pack_price": 67.0,
+        "weight_g": 350,
+        "price_per_100g": 19.14,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "lavash",
+      "magnit": {
+        "name": "Лаваш армянский тонкий 200 г",
+        "pack_price": 52.0,
+        "weight_g": 200,
+        "price_per_100g": 26.0,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Лаваш тонкий 200 г",
+        "pack_price": 49.0,
+        "weight_g": 200,
+        "price_per_100g": 24.5,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "peanut_butter",
+      "magnit": {
+        "name": "Паста арахисовая классическая 300 г",
+        "pack_price": 199.0,
+        "weight_g": 300,
+        "price_per_100g": 66.33,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Арахисовая паста 300 г",
+        "pack_price": 204.0,
+        "weight_g": 300,
+        "price_per_100g": 68.0,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "veg_oil",
+      "magnit": {
+        "name": "Масло подсолнечное рафинированное 900 г",
+        "pack_price": 139.0,
+        "weight_g": 900,
+        "price_per_100g": 15.44,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Масло подсолнечное 900 г",
+        "pack_price": 135.0,
+        "weight_g": 900,
+        "price_per_100g": 15.0,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "milk",
+      "magnit": {
+        "name": "Молоко питьевое 2.5% 930 г",
+        "pack_price": 89.0,
+        "weight_g": 930,
+        "price_per_100g": 9.57,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Молоко пастеризованное 2.5% 930 г",
+        "pack_price": 86.0,
+        "weight_g": 930,
+        "price_per_100g": 9.25,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "sausages",
+      "magnit": {
+        "name": "Сосиски молочные 400 г",
+        "pack_price": 179.0,
+        "weight_g": 400,
+        "price_per_100g": 44.75,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Сосиски сливочные 400 г",
+        "pack_price": 172.0,
+        "weight_g": 400,
+        "price_per_100g": 43.0,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "stewed_meat",
+      "magnit": {
+        "name": "Говядина тушеная ГОСТ 325 г",
+        "pack_price": 219.0,
+        "weight_g": 325,
+        "price_per_100g": 67.38,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Тушенка говяжья 325 г",
+        "pack_price": 215.0,
+        "weight_g": 325,
+        "price_per_100g": 66.15,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "canned_beans",
+      "magnit": {
+        "name": "Фасоль красная натуральная 400 г",
+        "pack_price": 95.0,
+        "weight_g": 400,
+        "price_per_100g": 23.75,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Фасоль консервированная 400 г",
+        "pack_price": 89.0,
+        "weight_g": 400,
+        "price_per_100g": 22.25,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    }
+  ]
+}

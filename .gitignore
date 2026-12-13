@@ -1,0 +1,24 @@
+# Node / Vite
+node_modules/
+frontend/dist/
+dist/
+.vite/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# SQLite caches
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets & local scraper state/debug artifacts
+.env
+.env.*
+state_*.json
+debug_xhr/
+xhr_dumps/
