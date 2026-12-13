@@ -1,18 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PRODUCTS, PRODUCTS_BY_ID } from '../data/products.js';
-import { CATEGORIES, MEALS, MEALS_BY_ID } from '../data/meals.js';
+import { CATEGORIES, MEALS, MEALS_BY_ID, QUICK_SNACK_COMBOS } from '../data/meals.js';
 import {
   aggregateShoppingList,
   calcMealNutrition,
   calcPlanTotals,
+  calculateBjuNorm,
   parseStaticPricesJson,
+  resolveEffectivePrices,
 } from './nutrition.js';
 import { buildMealPlan, findReplacementForSlot } from './mealPlanner.js';
 
-test('data integrity: 30+ products, 20+ meals, >=2 no-cook meals per category', () => {
-  assert.ok(PRODUCTS.length >= 30, `Expected >= 30 products, got ${PRODUCTS.length}`);
-  assert.ok(MEALS.length >= 20, `Expected >= 20 meals, got ${MEALS.length}`);
+test('data integrity: 38+ products, 50+ meals, 12+ per category, 10+ quick combos', () => {
+  assert.ok(PRODUCTS.length >= 38, `Expected >= 38 products, got ${PRODUCTS.length}`);
+  assert.ok(MEALS.length >= 50, `Expected >= 50 meals, got ${MEALS.length}`);
+  assert.ok(
+    QUICK_SNACK_COMBOS.length >= 10,
+    `Expected >= 10 quick combos, got ${QUICK_SNACK_COMBOS.length}`
+  );
 
   for (const p of PRODUCTS) {
     assert.ok(p.pricePer100g > 0, `Product ${p.id} price must be > 0`);
@@ -22,13 +28,28 @@ test('data integrity: 30+ products, 20+ meals, >=2 no-cook meals per category', 
 
   for (const meal of MEALS) {
     assert.ok(CATEGORIES.includes(meal.category), `Invalid category in ${meal.id}`);
-    assert.ok(meal.prepMinutes >= 3 && meal.prepMinutes <= 25, `Prep time out of range in ${meal.id}`);
-    assert.ok(meal.shortSteps.length >= 2, `Expected >= 2 steps in ${meal.id}`);
+    assert.ok(meal.prepMinutes >= 2 && meal.prepMinutes <= 25, `Prep time out of range in ${meal.id}`);
+    assert.ok(meal.shortSteps.length >= 1, `Expected >= 1 step in ${meal.id}`);
     for (const ing of meal.ingredients) {
       assert.ok(PRODUCTS_BY_ID[ing.productId], `Missing product ${ing.productId} in ${meal.id}`);
       assert.ok(ing.grams > 0, `Invalid grams in ${meal.id}`);
     }
   }
+
+  for (const combo of QUICK_SNACK_COMBOS) {
+    for (const ing of combo.ingredients) {
+      assert.ok(PRODUCTS_BY_ID[ing.productId], `Missing product ${ing.productId} in combo ${combo.id}`);
+      assert.ok(ing.grams > 0);
+    }
+  }
+
+  const counts = Object.fromEntries(
+    CATEGORIES.map((cat) => [cat, MEALS.filter((m) => m.category === cat).length])
+  );
+  assert.ok(counts.breakfast >= 12, `Breakfasts >= 12, got ${counts.breakfast}`);
+  assert.ok(counts.lunch >= 15, `Lunches >= 15, got ${counts.lunch}`);
+  assert.ok(counts.dinner >= 15, `Dinners >= 15, got ${counts.dinner}`);
+  assert.ok(counts.snack >= 12, `Snacks >= 12, got ${counts.snack}`);
 
   for (const cat of CATEGORIES) {
     const noCook = MEALS.filter((m) => m.category === cat && m.equipment.includes('none'));
@@ -327,4 +348,98 @@ test('parseStaticPricesJson parses static prices.json, computes discounts and eg
   const eggs = parsed.byProduct.eggs;
   assert.equal(eggs.magnit.display_unit, '10 шт');
   assert.equal(eggs.magnit.display_price, 114);
+});
+
+test('calculateBjuNorm computes Mifflin-St Jeor macros and resolveEffectivePrices separates manual edits', () => {
+  const norm = calculateBjuNorm({
+    sex: 'male',
+    age: 25,
+    weightKg: 75,
+    heightCm: 178,
+    activity: 'medium',
+    goal: 'maintain',
+  });
+  assert.ok(norm.targetCalories >= 2200 && norm.targetCalories <= 3000);
+  assert.ok(norm.targetProtein >= 120);
+  assert.ok(norm.targetFat >= 60);
+  assert.ok(norm.targetCarbs >= 200);
+
+  const manualPrices = {};
+  const effective = resolveEffectivePrices(
+    PRODUCTS,
+    { chicken_fillet: { best: { price_per_100g: 35 } } },
+    'best_store',
+    {},
+    manualPrices
+  );
+  assert.equal(effective.chicken_fillet, 35);
+  assert.equal(Object.keys(manualPrices).length, 0);
+});
+
+test('extraSnacks integrate into totals, shopping list, and fit-day planner', () => {
+  const settings = {
+    budget: 550,
+    targetProtein: 130,
+    targetCalories: 2300,
+    targetFat: 70,
+    targetCarbs: 260,
+    equipment: ['none', 'microwave', 'multicooker', 'stove'],
+  };
+  const extraSnacks = [
+    {
+      id: 'snack_store_1',
+      name: 'Творог 5% + банан',
+      ingredients: [
+        { productId: 'cottage_cheese_5', grams: 200, scalable: false },
+        { productId: 'banana', grams: 120, scalable: false },
+      ],
+      scale: 1,
+      locked: true,
+    },
+  ];
+  const res = buildMealPlan({
+    settings,
+    productsById: PRODUCTS_BY_ID,
+    customPrices: {},
+    meals: MEALS,
+    extraSnacks,
+  });
+  assert.ok(res.totals.cost <= 550, `Expected total cost <= 550, got ${res.totals.cost}`);
+  assert.ok(res.totals.protein >= 115);
+
+  const shopping = aggregateShoppingList(res.plan, 1, MEALS_BY_ID, PRODUCTS_BY_ID, {}, { extraSnacks });
+  assert.ok(shopping.items.some((i) => i.productId === 'cottage_cheese_5'));
+});
+
+test('smart rotation produces varied meals when called repeatedly with recentMealIds', () => {
+  const settings = {
+    budget: 500,
+    targetProtein: 120,
+    targetCalories: 2200,
+    targetFat: 65,
+    targetCarbs: 260,
+    equipment: ['none', 'microwave', 'multicooker', 'stove'],
+  };
+
+  const first = buildMealPlan({
+    settings,
+    productsById: PRODUCTS_BY_ID,
+    customPrices: {},
+    meals: MEALS,
+  });
+
+  const firstIds = CATEGORIES.map((c) => first.plan[c].mealId);
+  const second = buildMealPlan({
+    settings,
+    currentPlan: first.plan,
+    productsById: PRODUCTS_BY_ID,
+    customPrices: {},
+    meals: MEALS,
+    recentMealIds: firstIds,
+    randomize: true,
+  });
+
+  const secondIds = CATEGORIES.map((c) => second.plan[c].mealId);
+  const changedCount = firstIds.filter((id, i) => id !== secondIds[i]).length;
+  assert.ok(changedCount >= 2, `Expected >= 2 rotated meals, got ${changedCount}`);
 });

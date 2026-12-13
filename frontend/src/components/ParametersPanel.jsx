@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   Ban,
+  Calculator,
   Check,
   ChevronDown,
   ChevronUp,
@@ -63,6 +64,7 @@ export default function ParametersPanel({
   settings,
   onUpdateSettings,
   onGenerate,
+  onOpenBjuCalculator,
   blacklistedMealIds = [],
   mealsById = {},
   onRestoreBlacklisted,
@@ -103,9 +105,19 @@ export default function ParametersPanel({
 
   return (
     <section className="rounded-xl bg-[#171A21] border border-[#262B36] p-4 space-y-4">
-      <h2 className="text-sm font-semibold tracking-tight text-[#E6EAF2]">
-        Параметры подбора
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold tracking-tight text-[#E6EAF2]">
+          Параметры подбора
+        </h2>
+        <button
+          type="button"
+          onClick={onOpenBjuCalculator}
+          className="inline-flex items-center gap-1 rounded-lg bg-[#0F1115] border border-[#262B36] px-2.5 py-1 text-[11px] font-medium text-emerald-400 hover:border-emerald-500/50 transition-colors cursor-pointer"
+        >
+          <Calculator className="w-3.5 h-3.5" />
+          Рассчитать БЖУ
+        </button>
+      </div>
 
       <div className="space-y-3">
         <NumberField
@@ -119,7 +131,7 @@ export default function ParametersPanel({
 
         <div className="grid grid-cols-2 gap-3">
           <NumberField
-            label="Цель по белку"
+            label="Белки"
             unit="г"
             value={settings.targetProtein}
             min={20}
@@ -133,6 +145,22 @@ export default function ParametersPanel({
             min={800}
             max={6000}
             onCommit={(targetCalories) => onUpdateSettings({ targetCalories })}
+          />
+          <NumberField
+            label="Жиры"
+            unit="г"
+            value={settings.targetFat ?? 65}
+            min={15}
+            max={250}
+            onCommit={(targetFat) => onUpdateSettings({ targetFat })}
+          />
+          <NumberField
+            label="Углеводы"
+            unit="г"
+            value={settings.targetCarbs ?? 260}
+            min={20}
+            max={700}
+            onCommit={(targetCarbs) => onUpdateSettings({ targetCarbs })}
           />
         </div>
       </div>
@@ -289,7 +317,7 @@ export default function ParametersPanel({
         </div>
       )}
 
-      {/* Export / Import JSON for transferring between PC & iPhone */}
+      {/* Export / Import JSON */}
       <div className="pt-2 border-t border-[#262B36]/80 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-[#949CAE]">Перенос данных (JSON)</span>

@@ -24,7 +24,7 @@ export const EQUIPMENT_LABELS = {
 export const SCALES = [0.75, 1, 1.25, 1.5];
 
 export const MEALS = [
-  // ================= BREAKFAST (6) =================
+  // ================= BREAKFAST (13) =================
   {
     id: 'b_oatmeal_milk_peanut',
     name: 'Овсянка на молоке с бананом и арахисовой пастой',
@@ -90,7 +90,7 @@ export const MEALS = [
       { productId: 'apple', grams: 130, scalable: false },
     ],
     shortSteps: [
-      'Смешай хлопья с кефиром в контейнере (удобно с вечера или за 15 минут до еды).',
+      'Смешай хлопья с кефиром в контейнере (с вечера или за 15 минут до еды).',
       'Добавь нарезанное яблоко и ложку арахисовой пасты.',
     ],
   },
@@ -125,12 +125,134 @@ export const MEALS = [
       { productId: 'tomato', grams: 80, scalable: false },
     ],
     shortSteps: [
-      'Приготовь скрембл из яиц (на сковороде или 90 сек в микроволновке с перемешиванием).',
+      'Приготовь скрембл из яиц на сковороде или за 90 сек в микроволновке.',
       'Выложи на лаваш с сыром и помидором, сверни и прогрей 1 минуту.',
     ],
   },
+  {
+    id: 'b_oatmeal_pancake_cheese',
+    name: 'Овсяноблин с сыром и помидором',
+    category: 'breakfast',
+    equipment: ['stove'],
+    prepMinutes: 12,
+    ingredients: [
+      { productId: 'oats', grams: 55, scalable: true },
+      { productId: 'eggs', grams: 120, scalable: true },
+      { productId: 'milk', grams: 50, scalable: false },
+      { productId: 'cheese', grams: 40, scalable: true },
+      { productId: 'tomato', grams: 90, scalable: false },
+      { productId: 'veg_oil', grams: 5, scalable: false },
+    ],
+    shortSteps: [
+      'Смешай овсяные хлопья, яйца и молоко, вылей на разогретую сковороду с каплей масла.',
+      'Через 3 минуты переверни, положи сыр и помидор на половину блина, сложи пополам.',
+    ],
+  },
+  {
+    id: 'b_shakshuka_simple',
+    name: 'Простая шакшука с помидорами, луком и хлебом',
+    category: 'breakfast',
+    equipment: ['stove'],
+    prepMinutes: 14,
+    ingredients: [
+      { productId: 'eggs', grams: 180, scalable: true },
+      { productId: 'tomato', grams: 180, scalable: false },
+      { productId: 'onion', grams: 50, scalable: false },
+      { productId: 'bread', grams: 70, scalable: true },
+      { productId: 'veg_oil', grams: 8, scalable: false },
+    ],
+    shortSteps: [
+      'Обжарь лук с нарезанными помидорами 5 минут до соуса.',
+      'Сделай углубления, вбей 3 яйца, накрой крышкой на 4 минуты и подавай с хлебом.',
+    ],
+  },
+  {
+    id: 'b_rice_porridge_banana',
+    name: 'Рисовая каша на молоке с бананом и арахисовой пастой',
+    category: 'breakfast',
+    equipment: ['multicooker', 'stove'],
+    prepMinutes: 20,
+    ingredients: [
+      { productId: 'rice', grams: 70, scalable: true },
+      { productId: 'milk', grams: 240, scalable: true },
+      { productId: 'banana', grams: 110, scalable: false },
+      { productId: 'peanut_butter', grams: 20, scalable: true },
+    ],
+    shortSteps: [
+      'Промой рис, залей молоком с небольшим количеством воды и вари 15–18 минут.',
+      'Добавь нарезанный банан и арахисовую пасту.',
+    ],
+  },
+  {
+    id: 'b_cottage_sourcream_bread',
+    name: 'Творог 5% со сметаной, яблоком и хлебцами',
+    category: 'breakfast',
+    equipment: ['none'],
+    prepMinutes: 5,
+    ingredients: [
+      { productId: 'cottage_cheese_5', grams: 200, scalable: true },
+      { productId: 'sour_cream', grams: 50, scalable: false },
+      { productId: 'apple', grams: 140, scalable: false },
+      { productId: 'crispbread', grams: 35, scalable: true },
+    ],
+    shortSteps: [
+      'Смешай творог со сметаной и нарезанным яблоком.',
+      'Подавай с цельнозерновыми хлебцами.',
+    ],
+  },
+  {
+    id: 'b_hot_cheese_toast',
+    name: 'Горячие бутерброды с сыром, творожным сыром и сосисками',
+    category: 'breakfast',
+    equipment: ['microwave', 'stove'],
+    prepMinutes: 7,
+    ingredients: [
+      { productId: 'bread', grams: 90, scalable: true },
+      { productId: 'cream_cheese', grams: 35, scalable: false },
+      { productId: 'cheese', grams: 40, scalable: true },
+      { productId: 'sausages', grams: 90, scalable: true },
+    ],
+    shortSteps: [
+      'Намажь хлеб творожным сыром, сверху выложи нарезанные сосиски и сыр.',
+      'Прогрей 1–1.5 минуты в микроволновке или под крышкой на сковороде.',
+    ],
+  },
+  {
+    id: 'b_ryazhenka_cottage_oats',
+    name: 'Ряженка с творогом, овсянкой и бананом',
+    category: 'breakfast',
+    equipment: ['none'],
+    prepMinutes: 4,
+    ingredients: [
+      { productId: 'ryazhenka', grams: 250, scalable: true },
+      { productId: 'cottage_cheese_5', grams: 150, scalable: true },
+      { productId: 'oats', grams: 45, scalable: true },
+      { productId: 'banana', grams: 110, scalable: false },
+    ],
+    shortSteps: [
+      'Выложи творог и хлопья в миску, залей ряженкой и перемешай.',
+      'Добавь кружочки банана и оставь на пару минут.',
+    ],
+  },
+  {
+    id: 'b_buckwheat_milk_eggs',
+    name: 'Гречка с молоком и бутерброд с сыром',
+    category: 'breakfast',
+    equipment: ['stove', 'multicooker'],
+    prepMinutes: 16,
+    ingredients: [
+      { productId: 'buckwheat', grams: 75, scalable: true },
+      { productId: 'milk', grams: 200, scalable: true },
+      { productId: 'bread', grams: 45, scalable: true },
+      { productId: 'cheese', grams: 35, scalable: true },
+    ],
+    shortSteps: [
+      'Отвари гречку 15 минут, залей теплым молоком.',
+      'Дополни завтрак бутербродом с сыром.',
+    ],
+  },
 
-  // ================= LUNCH (6) =================
+  // ================= LUNCH (15) =================
   {
     id: 'l_chicken_buckwheat',
     name: 'Куриное филе с гречкой и капустно-морковным салатом',
@@ -180,8 +302,8 @@ export const MEALS = [
       { productId: 'veg_oil', grams: 8, scalable: false },
     ],
     shortSteps: [
-      'Отвари макароны до аль денте; индейку нарежь кубиками и обжарь 8 минут.',
-      'Добавь нарезанные помидоры к индейке на 3 минуты, смешай с пастой и сыром.',
+      'Отвари макароны; индейку нарежь кубиками и обжарь 8 минут.',
+      'Добавь помидоры на 3 минуты, смешай с пастой и тертым сыром.',
     ],
   },
   {
@@ -197,8 +319,8 @@ export const MEALS = [
       { productId: 'carrot', grams: 50, scalable: false },
     ],
     shortSteps: [
-      'Вари промытую чечевицу 12–15 минут вместе с мелко нарезанным луком и морковью.',
-      'За 3 минуты до готовности добавь тушенку и хорошо прогрей.',
+      'Вари промытую чечевицу 12–15 минут вместе с луком и морковью.',
+      'За 3 минуты до готовности добавь тушенку и прогрей.',
     ],
   },
   {
@@ -216,8 +338,8 @@ export const MEALS = [
       { productId: 'veg_oil', grams: 8, scalable: false },
     ],
     shortSteps: [
-      'Слей жидкость с тунца и фасоли, соедини в миске с нарезанными огурцом и помидором.',
-      'Заправь маслом и подавай с тонким лавашем (или заверни всё в ролл).',
+      'Слей жидкость с тунца и фасоли, соедини с нарезанными огурцом и помидором.',
+      'Заправь маслом и подавай с лавашем.',
     ],
   },
   {
@@ -235,11 +357,170 @@ export const MEALS = [
     ],
     shortSteps: [
       'Разомни горбушу вилкой, добавь промытую фасоль и перемешай.',
-      'Нашинкуй капусту с маслом и подавай вместе с цельнозерновым хлебом.',
+      'Нашинкуй капусту с маслом и подавай с цельнозерновым хлебом.',
+    ],
+  },
+  {
+    id: 'l_lentils_chicken_carrot',
+    name: 'Чечевица с куриным филе, луком и морковью',
+    category: 'lunch',
+    equipment: ['stove', 'multicooker'],
+    prepMinutes: 20,
+    ingredients: [
+      { productId: 'chicken_fillet', grams: 160, scalable: true },
+      { productId: 'lentils', grams: 90, scalable: true },
+      { productId: 'onion', grams: 50, scalable: false },
+      { productId: 'carrot', grams: 60, scalable: false },
+      { productId: 'veg_oil', grams: 8, scalable: false },
+    ],
+    shortSteps: [
+      'Обжарь нарезанное куриное филе с луком и морковью 7 минут.',
+      'Добавь красную чечевицу и воду (1:2), туши под крышкой еще 12 минут.',
+    ],
+  },
+  {
+    id: 'l_multicooker_plov',
+    name: 'Быстрый плов с куриными бедрами в мультиварке',
+    category: 'lunch',
+    equipment: ['multicooker', 'stove'],
+    prepMinutes: 25,
+    ingredients: [
+      { productId: 'chicken_thigh', grams: 180, scalable: true },
+      { productId: 'rice', grams: 90, scalable: true },
+      { productId: 'carrot', grams: 70, scalable: false },
+      { productId: 'onion', grams: 50, scalable: false },
+      { productId: 'veg_oil', grams: 10, scalable: false },
+    ],
+    shortSteps: [
+      'Выложи в чашу масло, нарезанные бедра, морковь и лук, обжарь 7 минут.',
+      'Засыпь рис, залей водой (1:2) и готовь на режиме «Плов/Крупа» 18 минут.',
+    ],
+  },
+  {
+    id: 'l_cheese_soup_chicken',
+    name: 'Быстрый сырный суп с курицей и картофелем',
+    category: 'lunch',
+    equipment: ['multicooker', 'stove'],
+    prepMinutes: 24,
+    ingredients: [
+      { productId: 'chicken_fillet', grams: 160, scalable: true },
+      { productId: 'potatoes', grams: 220, scalable: true },
+      { productId: 'cheese', grams: 50, scalable: true },
+      { productId: 'carrot', grams: 50, scalable: false },
+      { productId: 'bread', grams: 50, scalable: true },
+    ],
+    shortSteps: [
+      'Вари нарезанное куриное филе, картофель и тертую морковь 15 минут.',
+      'Раствори в супе натертый сыр (или творожный сыр) и подавай с хлебом.',
+    ],
+  },
+  {
+    id: 'l_chicken_soup_noodles',
+    name: 'Домашний куриный суп с макаронами и картофелем',
+    category: 'lunch',
+    equipment: ['multicooker', 'stove'],
+    prepMinutes: 24,
+    ingredients: [
+      { productId: 'chicken_fillet', grams: 160, scalable: true },
+      { productId: 'potatoes', grams: 180, scalable: true },
+      { productId: 'pasta', grams: 50, scalable: true },
+      { productId: 'carrot', grams: 50, scalable: false },
+      { productId: 'onion', grams: 40, scalable: false },
+    ],
+    shortSteps: [
+      'Отвари нарезанную курицу с картофелем, морковью и луком 15 минут.',
+      'Засыпь макароны и вари еще 6 минут до готовности.',
+    ],
+  },
+  {
+    id: 'l_mince_pasta_fleet',
+    name: 'Макароны по-флотски с куриным фаршем и огурцом',
+    category: 'lunch',
+    equipment: ['stove'],
+    prepMinutes: 18,
+    ingredients: [
+      { productId: 'chicken_mince', grams: 170, scalable: true },
+      { productId: 'pasta', grams: 90, scalable: true },
+      { productId: 'onion', grams: 50, scalable: false },
+      { productId: 'cucumber', grams: 100, scalable: false },
+      { productId: 'veg_oil', grams: 8, scalable: false },
+    ],
+    shortSteps: [
+      'Отвари макароны; одновременно обжарь куриный фарш с луком 10 минут.',
+      'Смешай с пастой и подавай со свежим огурцом.',
+    ],
+  },
+  {
+    id: 'l_mince_buckwheat_sourcream',
+    name: 'Гречка с куриным фаршем, сметаной и овощами',
+    category: 'lunch',
+    equipment: ['stove', 'multicooker'],
+    prepMinutes: 20,
+    ingredients: [
+      { productId: 'chicken_mince', grams: 170, scalable: true },
+      { productId: 'buckwheat', grams: 85, scalable: true },
+      { productId: 'sour_cream', grams: 40, scalable: false },
+      { productId: 'tomato', grams: 100, scalable: false },
+      { productId: 'veg_oil', grams: 6, scalable: false },
+    ],
+    shortSteps: [
+      'Отвари гречку; фарш потуши на сковороде с ложкой сметаны 10 минут.',
+      'Подавай с нарезанными помидорами.',
+    ],
+  },
+  {
+    id: 'l_potato_stewed_meat',
+    name: 'Картофель тушеный с говяжьей тушенкой и капустой',
+    category: 'lunch',
+    equipment: ['multicooker', 'stove'],
+    prepMinutes: 22,
+    ingredients: [
+      { productId: 'potatoes', grams: 280, scalable: true },
+      { productId: 'stewed_meat', grams: 140, scalable: true },
+      { productId: 'cabbage', grams: 120, scalable: false },
+      { productId: 'onion', grams: 40, scalable: false },
+    ],
+    shortSteps: [
+      'Нарежь картофель и лук, потуши в небольшом количестве воды 15 минут.',
+      'Добавь тушенку, перемешай и прогрей 3 минуты; подавай с салатом из капусты.',
+    ],
+  },
+  {
+    id: 'l_tuna_pasta_creamcheese',
+    name: 'Паста с тунцом и сливочно-творожным сыром',
+    category: 'lunch',
+    equipment: ['stove'],
+    prepMinutes: 14,
+    ingredients: [
+      { productId: 'pasta', grams: 90, scalable: true },
+      { productId: 'canned_tuna', grams: 140, scalable: true },
+      { productId: 'cream_cheese', grams: 45, scalable: false },
+      { productId: 'cucumber', grams: 90, scalable: false },
+    ],
+    shortSteps: [
+      'Отвари макароны, оставь 2 ложки воды от варки.',
+      'Смешай горячую пасту с творожным сыром и тунцом; подавай с огурцом.',
+    ],
+  },
+  {
+    id: 'l_turkey_potato_broccoli',
+    name: 'Филе индейки с картофелем и брокколи',
+    category: 'lunch',
+    equipment: ['multicooker', 'stove'],
+    prepMinutes: 23,
+    ingredients: [
+      { productId: 'turkey_fillet', grams: 160, scalable: true },
+      { productId: 'potatoes', grams: 250, scalable: true },
+      { productId: 'broccoli_frozen', grams: 140, scalable: false },
+      { productId: 'veg_oil', grams: 8, scalable: false },
+    ],
+    shortSteps: [
+      'Потуши нарезанную индейку с картофелем 15 минут.',
+      'Добавь замороженную брокколи и готовь еще 6 минут под крышкой.',
     ],
   },
 
-  // ================= DINNER (6) =================
+  // ================= DINNER (15) =================
   {
     id: 'd_chicken_potatoes_cabbage',
     name: 'Тушеное куриное филе с картофелем и овощами',
@@ -254,8 +535,8 @@ export const MEALS = [
       { productId: 'veg_oil', grams: 8, scalable: false },
     ],
     shortSteps: [
-      'Нарежь курицу и картофель средними кубиками, лук и морковь измельчи.',
-      'Туши всё вместе с небольшим количеством воды 20–25 минут до мягкости картофеля.',
+      'Нарежь курицу и картофель кубиками, лук и морковь измельчи.',
+      'Туши с небольшим количеством воды 20–25 минут до мягкости.',
     ],
   },
   {
@@ -272,13 +553,13 @@ export const MEALS = [
       { productId: 'cucumber', grams: 90, scalable: false },
     ],
     shortSteps: [
-      'Смешай тунца с греческим йогуртом, добавь нарезанный огурец и тертый сыр.',
-      'Выложи начинку на лаваш и плотно сверни ролл.',
+      'Смешай тунца с греческим йогуртом, нарезанным огурцом и тертым сыром.',
+      'Выложи на лаваш и плотно сверни ролл.',
     ],
   },
   {
     id: 'd_cottage_salad_bread',
-    name: 'Творожный ужин с зеленью/овощами и хлебцами из хлеба',
+    name: 'Творожный ужин с овощами и цельнозерновым хлебом',
     category: 'dinner',
     equipment: ['none'],
     prepMinutes: 5,
@@ -307,8 +588,8 @@ export const MEALS = [
       { productId: 'veg_oil', grams: 8, scalable: false },
     ],
     shortSteps: [
-      'Протуши замороженные овощи 6 минут (на сковороде или в микроволновке под крышкой).',
-      'Вбей яйца, посыпь сыром и готовь еще 3–4 минуты до схватывания белка.',
+      'Протуши замороженные овощи 6 минут (на сковороде или в микроволновке).',
+      'Вбей яйца, посыпь сыром и готовь еще 3–4 минуты.',
     ],
   },
   {
@@ -324,8 +605,8 @@ export const MEALS = [
       { productId: 'veg_oil', grams: 8, scalable: false },
     ],
     shortSteps: [
-      'Отвари гречку и параллельно обжарь или потуши нарезанную индейку за 10 минут.',
-      'Нарежь помидоры, заправь маслом и подавай гарниром.',
+      'Отвари гречку и обжарь/потуши нарезанную индейку за 10 минут.',
+      'Нарежь помидоры с маслом и подавай гарниром.',
     ],
   },
   {
@@ -341,15 +622,173 @@ export const MEALS = [
       { productId: 'veg_oil', grams: 8, scalable: false },
     ],
     shortSteps: [
-      'Нарежь картофель дольками и свари (или запеки 9 минут в микроволновке в пакете/под крышкой).',
-      'Добавь сосиски на последние 2 минуты и подавай с салатом из капусты.',
+      'Нарежь картофель дольками и свари или запеки 9 минут в микроволновке.',
+      'Добавь сосиски на последние 2 минуты и подавай с капустой.',
+    ],
+  },
+  {
+    id: 'd_chicken_broccoli_rice',
+    name: 'Куриное филе с брокколи и рисом',
+    category: 'dinner',
+    equipment: ['stove', 'multicooker'],
+    prepMinutes: 20,
+    ingredients: [
+      { productId: 'chicken_fillet', grams: 170, scalable: true },
+      { productId: 'broccoli_frozen', grams: 180, scalable: false },
+      { productId: 'rice', grams: 65, scalable: true },
+      { productId: 'veg_oil', grams: 8, scalable: false },
+    ],
+    shortSteps: [
+      'Отвари рис 15 минут; нарежь филе кусочками и обжарь 7 минут.',
+      'Добавь брокколи к курице и туши под крышкой еще 5 минут.',
+    ],
+  },
+  {
+    id: 'd_chicken_shawarma_lavash',
+    name: 'Домашняя шаурма в лаваше с курицей и овощами',
+    category: 'dinner',
+    equipment: ['stove', 'microwave'],
+    prepMinutes: 16,
+    ingredients: [
+      { productId: 'chicken_fillet', grams: 160, scalable: true },
+      { productId: 'lavash', grams: 85, scalable: true },
+      { productId: 'cabbage', grams: 80, scalable: false },
+      { productId: 'cucumber', grams: 70, scalable: false },
+      { productId: 'tomato', grams: 70, scalable: false },
+      { productId: 'greek_yogurt', grams: 50, scalable: false },
+    ],
+    shortSteps: [
+      'Обжарь или прогрей нарезанную курицу, смешай йогурт со щепоткой соли и перца.',
+      'Выложи на лаваш курицу, капусту, огурец, помидор и соус, сверни и подрумянь.',
+    ],
+  },
+  {
+    id: 'd_cottage_casserole_microwave',
+    name: 'Творожная запеканка в микроволновке за 6 минут',
+    category: 'dinner',
+    equipment: ['microwave'],
+    prepMinutes: 8,
+    ingredients: [
+      { productId: 'cottage_cheese_5', grams: 220, scalable: true },
+      { productId: 'eggs', grams: 120, scalable: true },
+      { productId: 'oats', grams: 35, scalable: true },
+      { productId: 'banana', grams: 100, scalable: false },
+    ],
+    shortSteps: [
+      'Разомни банан, смешай с творогом, яйцами и хлопьями в глубокой кружке/форме.',
+      'Готовь в микроволновке 5–6 минут на полной мощности.',
+    ],
+  },
+  {
+    id: 'd_tuna_egg_salad_crispbread',
+    name: 'Белковый салат с тунцом, яйцом, огурцом и хлебцами',
+    category: 'dinner',
+    equipment: ['stove'],
+    prepMinutes: 12,
+    ingredients: [
+      { productId: 'canned_tuna', grams: 150, scalable: true },
+      { productId: 'eggs', grams: 120, scalable: true },
+      { productId: 'cucumber', grams: 120, scalable: false },
+      { productId: 'greek_yogurt', grams: 50, scalable: false },
+      { productId: 'crispbread', grams: 40, scalable: true },
+    ],
+    shortSteps: [
+      'Свари 2 яйца вкрутую и остуди, крупно нарежь.',
+      'Смешай с тунцом, огурцом и йогуртом; подавай с хлебцами.',
+    ],
+  },
+  {
+    id: 'd_mince_cabbage_stew',
+    name: 'Тушеная капуста с куриным фаршем и морковью',
+    category: 'dinner',
+    equipment: ['stove', 'multicooker'],
+    prepMinutes: 22,
+    ingredients: [
+      { productId: 'chicken_mince', grams: 180, scalable: true },
+      { productId: 'cabbage', grams: 260, scalable: true },
+      { productId: 'carrot', grams: 60, scalable: false },
+      { productId: 'onion', grams: 50, scalable: false },
+      { productId: 'veg_oil', grams: 8, scalable: false },
+    ],
+    shortSteps: [
+      'Обжарь фарш с луком и морковью 7 минут.',
+      'Добавь нашинкованную капусту и немного воды, туши под крышкой 15 минут.',
+    ],
+  },
+  {
+    id: 'd_salmon_creamcheese_lavash',
+    name: 'Ролл с горбушей, творожным сыром и свежим огурцом',
+    category: 'dinner',
+    equipment: ['none'],
+    prepMinutes: 5,
+    ingredients: [
+      { productId: 'canned_salmon', grams: 150, scalable: true },
+      { productId: 'cream_cheese', grams: 45, scalable: false },
+      { productId: 'lavash', grams: 80, scalable: true },
+      { productId: 'cucumber', grams: 100, scalable: false },
+    ],
+    shortSteps: [
+      'Смажь лаваш творожным сыром.',
+      'Выложи размятую горбушу и соломку огурца, сверни в ролл.',
+    ],
+  },
+  {
+    id: 'd_eggs_broccoli_cheese',
+    name: 'Омлет с брокколи, сыром и хлебом',
+    category: 'dinner',
+    equipment: ['stove', 'microwave'],
+    prepMinutes: 12,
+    ingredients: [
+      { productId: 'eggs', grams: 180, scalable: true },
+      { productId: 'broccoli_frozen', grams: 160, scalable: false },
+      { productId: 'cheese', grams: 35, scalable: true },
+      { productId: 'bread', grams: 50, scalable: true },
+      { productId: 'veg_oil', grams: 6, scalable: false },
+    ],
+    shortSteps: [
+      'Прогрей брокколи 4 минуты на сковороде или в микроволновке.',
+      'Залей взбитыми яйцами, посыпь сыром и готовь под крышкой 4 минуты.',
+    ],
+  },
+  {
+    id: 'd_beans_turkey_tomato',
+    name: 'Индейка с красной фасолью и помидорами',
+    category: 'dinner',
+    equipment: ['stove'],
+    prepMinutes: 14,
+    ingredients: [
+      { productId: 'turkey_fillet', grams: 160, scalable: true },
+      { productId: 'canned_beans', grams: 150, scalable: true },
+      { productId: 'tomato', grams: 130, scalable: false },
+      { productId: 'veg_oil', grams: 6, scalable: false },
+    ],
+    shortSteps: [
+      'Обжарь нарезанное филе индейки 8 минут.',
+      'Добавь фасоль и помидоры, прогрей еще 3–4 минуты.',
+    ],
+  },
+  {
+    id: 'd_thigh_cabbage_potato',
+    name: 'Куриные бедра с картофелем и капустным салатом',
+    category: 'dinner',
+    equipment: ['multicooker', 'stove'],
+    prepMinutes: 25,
+    ingredients: [
+      { productId: 'chicken_thigh', grams: 170, scalable: true },
+      { productId: 'potatoes', grams: 240, scalable: true },
+      { productId: 'cabbage', grams: 120, scalable: false },
+      { productId: 'veg_oil', grams: 8, scalable: false },
+    ],
+    shortSteps: [
+      'Потуши или обжарь куриные бедра с картофелем 20 минут.',
+      'Подавай со свежим салатом из капусты с маслом.',
     ],
   },
 
-  // ================= SNACK (6) =================
+  // ================= SNACK (13) =================
   {
     id: 's_cottage_apple',
-    name: 'Творог 5% с нарезанным яблоком',
+    name: 'Творог 5% с нарезанным яблоком и йогуртом',
     category: 'snack',
     equipment: ['none'],
     prepMinutes: 4,
@@ -365,7 +804,7 @@ export const MEALS = [
   },
   {
     id: 's_kefir_banana',
-    name: 'Кефир с бананом и овсянкой (смузи или вприкуску)',
+    name: 'Кефир с бананом и овсянкой',
     category: 'snack',
     equipment: ['none'],
     prepMinutes: 3,
@@ -375,8 +814,8 @@ export const MEALS = [
       { productId: 'oats', grams: 30, scalable: true },
     ],
     shortSteps: [
-      'Налей кефир в стакан, всыпь овсяные хлопья (можно взбить с бананом блендером).',
-      'Если без блендера — съешь банан вприкуску.',
+      'Налей кефир в стакан, всыпь овсяные хлопья.',
+      'Съешь банан вприкуску или взбей всё вместе.',
     ],
   },
   {
@@ -408,7 +847,7 @@ export const MEALS = [
     ],
     shortSteps: [
       'Положи ломтики сыра на цельнозерновой хлеб.',
-      'Дополни перекус порцией греческого йогурта.',
+      'Дополни перекус греческим йогуртом.',
     ],
   },
   {
@@ -423,7 +862,7 @@ export const MEALS = [
       { productId: 'bread', grams: 50, scalable: true },
     ],
     shortSteps: [
-      'Свари 2 яйца вкрутую (9–10 минут после закипания) и остуди в холодной воде.',
+      'Свари 2 яйца вкрутую (9–10 минут после закипания) и остуди.',
       'Подавай с нарезанным огурцом и хлебом.',
     ],
   },
@@ -439,9 +878,231 @@ export const MEALS = [
       { productId: 'peanut_butter', grams: 25, scalable: true },
     ],
     shortSteps: [
-      'Взбей молоко с бананом и арахисовой пастой (или размешай пасту в теплом молоке).',
+      'Взбей молоко с бананом и арахисовой пастой (или съешь вприкуску).',
       'Подавай сразу.',
     ],
+  },
+  {
+    id: 's_cottage_banana_store',
+    name: 'Пачка творога 5% и банан (сразу из магазина)',
+    category: 'snack',
+    equipment: ['none'],
+    prepMinutes: 2,
+    ingredients: [
+      { productId: 'cottage_cheese_5', grams: 200, scalable: true },
+      { productId: 'banana', grams: 120, scalable: false },
+    ],
+    shortSteps: [
+      'Открой пачку творога, разомни или ешь ложкой вприкуску с бананом.',
+    ],
+  },
+  {
+    id: 's_ryazhenka_banana_crispbread',
+    name: 'Ряженка с бананом и цельнозерновыми хлебцами',
+    category: 'snack',
+    equipment: ['none'],
+    prepMinutes: 2,
+    ingredients: [
+      { productId: 'ryazhenka', grams: 300, scalable: true },
+      { productId: 'banana', grams: 120, scalable: false },
+      { productId: 'crispbread', grams: 30, scalable: true },
+    ],
+    shortSteps: [
+      'Удобный перекус в дорогу: выпей ряженку с бананом и хлебцами.',
+    ],
+  },
+  {
+    id: 's_crispbread_creamcheese_tuna',
+    name: 'Хлебцы с творожным сыром и тунцом',
+    category: 'snack',
+    equipment: ['none'],
+    prepMinutes: 4,
+    ingredients: [
+      { productId: 'crispbread', grams: 40, scalable: true },
+      { productId: 'cream_cheese', grams: 45, scalable: false },
+      { productId: 'canned_tuna', grams: 110, scalable: true },
+    ],
+    shortSteps: [
+      'Намажь хлебцы творожным сыром.',
+      'Сверху выложи кусочки тунца.',
+    ],
+  },
+  {
+    id: 's_lavash_cheese_cucumber',
+    name: 'Быстрый ролл в лаваше с сыром и огурцом',
+    category: 'snack',
+    equipment: ['none'],
+    prepMinutes: 4,
+    ingredients: [
+      { productId: 'lavash', grams: 70, scalable: true },
+      { productId: 'cheese', grams: 50, scalable: true },
+      { productId: 'cucumber', grams: 100, scalable: false },
+    ],
+    shortSteps: [
+      'Выложи ломтики сыра и нарезанный огурец на лаваш.',
+      'Плотно сверни и возьми с собой.',
+    ],
+  },
+  {
+    id: 's_yogurt_banana_peanut',
+    name: 'Греческий йогурт с бананом и арахисовой пастой',
+    category: 'snack',
+    equipment: ['none'],
+    prepMinutes: 3,
+    ingredients: [
+      { productId: 'greek_yogurt', grams: 200, scalable: true },
+      { productId: 'banana', grams: 110, scalable: false },
+      { productId: 'peanut_butter', grams: 20, scalable: true },
+    ],
+    shortSteps: [
+      'Добавь в стаканчик с греческим йогуртом ложку арахисовой пасты и банан.',
+    ],
+  },
+  {
+    id: 's_cottage_apple_peanut',
+    name: 'Творог 5% с яблоком и арахисовой пастой',
+    category: 'snack',
+    equipment: ['none'],
+    prepMinutes: 4,
+    ingredients: [
+      { productId: 'cottage_cheese_5', grams: 180, scalable: true },
+      { productId: 'apple', grams: 140, scalable: false },
+      { productId: 'peanut_butter', grams: 20, scalable: true },
+    ],
+    shortSteps: [
+      'Выложи творог в миску, добавь нарезанное яблоко и ложку арахисовой пасты.',
+    ],
+  },
+  {
+    id: 's_kefir_crispbread_cheese',
+    name: 'Кефир с хлебцами и ломтиками сыра',
+    category: 'snack',
+    equipment: ['none'],
+    prepMinutes: 3,
+    ingredients: [
+      { productId: 'kefir', grams: 350, scalable: true },
+      { productId: 'crispbread', grams: 35, scalable: true },
+      { productId: 'cheese', grams: 40, scalable: true },
+    ],
+    shortSteps: [
+      'Выложи сыр на хлебцы и запей кефиром.',
+    ],
+  },
+];
+
+export const QUICK_SNACK_COMBOS = [
+  {
+    id: 'qs_cottage_banana',
+    name: 'Творог 5% + банан',
+    subtitle: '200 г творога и 1 банан',
+    ingredients: [
+      { productId: 'cottage_cheese_5', grams: 200 },
+      { productId: 'banana', grams: 120 },
+    ],
+  },
+  {
+    id: 'qs_cottage_yogurt',
+    name: 'Творог 5% + греческий йогурт',
+    subtitle: 'Высокобелковый перекус без готовки',
+    ingredients: [
+      { productId: 'cottage_cheese_5', grams: 200 },
+      { productId: 'greek_yogurt', grams: 140 },
+    ],
+  },
+  {
+    id: 'qs_cottage_apple_pb',
+    name: 'Творог 5% + яблоко + арахисовая паста',
+    subtitle: 'Сытно и сбалансировано',
+    ingredients: [
+      { productId: 'cottage_cheese_5', grams: 180 },
+      { productId: 'apple', grams: 150 },
+      { productId: 'peanut_butter', grams: 20 },
+    ],
+  },
+  {
+    id: 'qs_ryazhenka_banana',
+    name: 'Ряженка + банан',
+    subtitle: 'Удобно выпить на ходу',
+    ingredients: [
+      { productId: 'ryazhenka', grams: 450 },
+      { productId: 'banana', grams: 120 },
+    ],
+  },
+  {
+    id: 'qs_kefir_banana_crisp',
+    name: 'Кефир + банан + хлебцы',
+    subtitle: 'Быстрые углеводы и кальций',
+    ingredients: [
+      { productId: 'kefir', grams: 350 },
+      { productId: 'banana', grams: 120 },
+      { productId: 'crispbread', grams: 30 },
+    ],
+  },
+  {
+    id: 'qs_lavash_cheese_cuc',
+    name: 'Лаваш + сыр + огурец',
+    subtitle: 'Свернуть за 2 минуты',
+    ingredients: [
+      { productId: 'lavash', grams: 80 },
+      { productId: 'cheese', grams: 50 },
+      { productId: 'cucumber', grams: 100 },
+    ],
+  },
+  {
+    id: 'qs_yogurt_banana',
+    name: 'Греческий йогурт + банан',
+    subtitle: 'Легкий перекус после учебы',
+    ingredients: [
+      { productId: 'greek_yogurt', grams: 200 },
+      { productId: 'banana', grams: 120 },
+    ],
+  },
+  {
+    id: 'qs_crispbread_creamcheese_tuna',
+    name: 'Хлебцы + творожный сыр + тунец',
+    subtitle: 'Максимум белка без плиты',
+    ingredients: [
+      { productId: 'crispbread', grams: 40 },
+      { productId: 'cream_cheese', grams: 45 },
+      { productId: 'canned_tuna', grams: 120 },
+    ],
+  },
+  {
+    id: 'qs_lavash_tuna_cuc',
+    name: 'Лаваш + творожный сыр + тунец + огурец',
+    subtitle: 'Сытный ролл из магазина',
+    ingredients: [
+      { productId: 'lavash', grams: 80 },
+      { productId: 'cream_cheese', grams: 40 },
+      { productId: 'canned_tuna', grams: 130 },
+      { productId: 'cucumber', grams: 90 },
+    ],
+  },
+  {
+    id: 'qs_bread_cheese_ryazhenka',
+    name: 'Хлеб + сыр + ряженка',
+    subtitle: 'Классический бутербродный набор',
+    ingredients: [
+      { productId: 'bread', grams: 70 },
+      { productId: 'cheese', grams: 45 },
+      { productId: 'ryazhenka', grams: 300 },
+    ],
+  },
+  {
+    id: 'qs_crispbread_pb_banana',
+    name: 'Хлебцы + арахисовая паста + банан',
+    subtitle: 'Энергия перед дорогой или тренировкой',
+    ingredients: [
+      { productId: 'crispbread', grams: 35 },
+      { productId: 'peanut_butter', grams: 30 },
+      { productId: 'banana', grams: 120 },
+    ],
+  },
+  {
+    id: 'qs_cottage_single',
+    name: 'Пачка творога 5% (200 г)',
+    subtitle: 'Самый дешевый и чистый белок',
+    ingredients: [{ productId: 'cottage_cheese_5', grams: 200 }],
   },
 ];
 

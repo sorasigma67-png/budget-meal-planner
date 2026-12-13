@@ -7,30 +7,37 @@ function getBudgetColor(cost, budget) {
   return { bar: 'bg-rose-500', text: 'text-rose-400' };
 }
 
-function getProteinColor(protein, target) {
+function getMacroColor(actual, target, allowOver = false) {
   if (target <= 0) return { bar: 'bg-emerald-500', text: 'text-emerald-400' };
-  const ratio = protein / target;
-  if (ratio >= 0.92) return { bar: 'bg-emerald-500', text: 'text-emerald-400' };
-  if (ratio >= 0.75) return { bar: 'bg-amber-500', text: 'text-amber-400' };
+  const ratio = actual / target;
+  if (allowOver) {
+    if (ratio >= 0.92 && ratio <= 1.25) return { bar: 'bg-emerald-500', text: 'text-emerald-400' };
+    if (ratio >= 0.75) return { bar: 'bg-amber-500', text: 'text-amber-400' };
+    return { bar: 'bg-rose-500', text: 'text-rose-400' };
+  }
+  const diff = Math.abs(actual - target) / target;
+  if (diff <= 0.15) return { bar: 'bg-emerald-500', text: 'text-emerald-400' };
+  if (diff <= 0.3) return { bar: 'bg-amber-500', text: 'text-amber-400' };
   return { bar: 'bg-rose-500', text: 'text-rose-400' };
 }
 
-function getCaloriesColor(calories, target) {
-  if (target <= 0) return { bar: 'bg-emerald-500', text: 'text-emerald-400' };
-  const diffRatio = Math.abs(calories - target) / target;
-  if (diffRatio <= 0.12) return { bar: 'bg-emerald-500', text: 'text-emerald-400' };
-  return { bar: 'bg-amber-500', text: 'text-amber-400' };
+function formatRemaining(actual, target, unit) {
+  const diff = Math.round(target - actual);
+  if (diff > 0) return `осталось ${diff} ${unit}`;
+  if (diff < 0) return `перебор +${Math.abs(diff)} ${unit}`;
+  return 'в норме';
 }
 
-function ProgressRow({ label, valueText, subText, percent, barClass, textClass }) {
+function ProgressRow({ label, valueText, subText, rightNote, percent, barClass, textClass }) {
   const clamped = Math.max(0, Math.min(100, percent));
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2 text-xs">
         <span className="text-[#949CAE] font-medium">{label}</span>
-        <div className="tabular-nums flex items-baseline gap-1.5">
+        <div className="tabular-nums flex items-baseline gap-1.5 flex-wrap justify-end">
           <span className={`font-semibold text-sm ${textClass}`}>{valueText}</span>
           {subText && <span className="text-[#6B7280]">{subText}</span>}
+          {rightNote && <span className="text-[11px] text-[#949CAE]">· {rightNote}</span>}
         </div>
       </div>
       <div className="h-1.5 w-full rounded-full bg-[#222733] overflow-hidden">
@@ -47,23 +54,29 @@ export default function SummaryCard({ totals, settings, hint }) {
   const budget = Math.max(0, Number(settings.budget) || 0);
   const targetProtein = Math.max(0, Number(settings.targetProtein) || 0);
   const targetCalories = Math.max(0, Number(settings.targetCalories) || 0);
-
-  // Reference macro estimates derived from target calories & protein
-  const targetFat = Math.max(40, Math.round((targetCalories * 0.28) / 9));
-  const targetCarbs = Math.max(
-    80,
-    Math.round(Math.max(0, targetCalories - targetProtein * 4 - targetFat * 9) / 4)
-  );
+  const targetFat =
+    Number(settings.targetFat) > 0
+      ? Number(settings.targetFat)
+      : Math.max(40, Math.round((targetCalories * 0.28) / 9));
+  const targetCarbs =
+    Number(settings.targetCarbs) > 0
+      ? Number(settings.targetCarbs)
+      : Math.max(
+          50,
+          Math.round(Math.max(0, targetCalories - targetProtein * 4 - targetFat * 9) / 4)
+        );
 
   const budgetColor = getBudgetColor(totals.cost, budget);
-  const proteinColor = getProteinColor(totals.protein, targetProtein);
-  const caloriesColor = getCaloriesColor(totals.calories, targetCalories);
+  const caloriesColor = getMacroColor(totals.calories, targetCalories, false);
+  const proteinColor = getMacroColor(totals.protein, targetProtein, true);
+  const fatColor = getMacroColor(totals.fat, targetFat, false);
+  const carbsColor = getMacroColor(totals.carbs, targetCarbs, false);
 
   const budgetPct = budget > 0 ? (totals.cost / budget) * 100 : 100;
-  const proteinPct = targetProtein > 0 ? (totals.protein / targetProtein) * 100 : 100;
   const caloriesPct = targetCalories > 0 ? (totals.calories / targetCalories) * 100 : 100;
-  const fatPct = targetFat > 0 ? (totals.fat / targetFat) * 100 : 0;
-  const carbsPct = targetCarbs > 0 ? (totals.carbs / targetCarbs) * 100 : 0;
+  const proteinPct = targetProtein > 0 ? (totals.protein / targetProtein) * 100 : 100;
+  const fatPct = targetFat > 0 ? (totals.fat / targetFat) * 100 : 100;
+  const carbsPct = targetCarbs > 0 ? (totals.carbs / targetCarbs) * 100 : 100;
 
   const isOverBudget = totals.cost > budget;
 
@@ -92,50 +105,54 @@ export default function SummaryCard({ totals, settings, hint }) {
 
       <div className="space-y-3">
         <ProgressRow
-          label="Потрачено / Бюджет"
+          label="Бюджет"
           valueText={`${totals.cost} ₽`}
           subText={`/ ${budget} ₽`}
+          rightNote={formatRemaining(totals.cost, budget, '₽')}
           percent={budgetPct}
           barClass={budgetColor.bar}
           textClass={budgetColor.text}
         />
 
         <ProgressRow
+          label="Калории"
+          valueText={`${totals.calories}`}
+          subText={`/ ${targetCalories} ккал`}
+          rightNote={formatRemaining(totals.calories, targetCalories, 'ккал')}
+          percent={caloriesPct}
+          barClass={caloriesColor.bar}
+          textClass={caloriesColor.text}
+        />
+
+        <ProgressRow
           label="Белки"
           valueText={`${totals.protein} г`}
           subText={`/ ${targetProtein} г`}
+          rightNote={formatRemaining(totals.protein, targetProtein, 'г')}
           percent={proteinPct}
           barClass={proteinColor.bar}
           textClass={proteinColor.text}
         />
 
         <ProgressRow
-          label="Калории"
-          valueText={`${totals.calories} ккал`}
-          subText={`/ ${targetCalories}`}
-          percent={caloriesPct}
-          barClass={caloriesColor.bar}
-          textClass={caloriesColor.text}
+          label="Жиры"
+          valueText={`${totals.fat} г`}
+          subText={`/ ${targetFat} г`}
+          rightNote={formatRemaining(totals.fat, targetFat, 'г')}
+          percent={fatPct}
+          barClass={fatColor.bar}
+          textClass={fatColor.text}
         />
 
-        <div className="grid grid-cols-2 gap-3 pt-1">
-          <ProgressRow
-            label="Жиры"
-            valueText={`${totals.fat} г`}
-            subText={`~${targetFat} г`}
-            percent={fatPct}
-            barClass="bg-slate-400"
-            textClass="text-[#E6EAF2]"
-          />
-          <ProgressRow
-            label="Углеводы"
-            valueText={`${totals.carbs} г`}
-            subText={`~${targetCarbs} г`}
-            percent={carbsPct}
-            barClass="bg-slate-400"
-            textClass="text-[#E6EAF2]"
-          />
-        </div>
+        <ProgressRow
+          label="Углеводы"
+          valueText={`${totals.carbs} г`}
+          subText={`/ ${targetCarbs} г`}
+          rightNote={formatRemaining(totals.carbs, targetCarbs, 'г')}
+          percent={carbsPct}
+          barClass={carbsColor.bar}
+          textClass={carbsColor.text}
+        />
       </div>
 
       {hint && (

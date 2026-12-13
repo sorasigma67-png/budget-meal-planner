@@ -3,6 +3,7 @@ import json
 import unittest
 
 from backend.scrapers.base import parse_proxy_config
+from backend.scrapers.catalog_rules import CATALOG_RULES
 from scripts.update_prices import decode_state_b64, merge_prices_json
 
 
@@ -94,6 +95,11 @@ class TestUpdatePricesCli(unittest.TestCase):
         finally:
             if tmp_path:
                 tmp_path.unlink(missing_ok=True)
+
+    def test_catalog_rules_include_all_38_products(self):
+        self.assertGreaterEqual(len(CATALOG_RULES), 38)
+        for pid in ("ryazhenka", "crispbread", "cream_cheese", "broccoli_frozen", "sour_cream", "chicken_mince"):
+            self.assertIn(pid, CATALOG_RULES)
 
 
 if __name__ == "__main__":

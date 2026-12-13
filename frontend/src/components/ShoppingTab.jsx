@@ -29,6 +29,8 @@ export default function ShoppingTab({
   customPrices,
   pantry,
   scrapedByProduct,
+  selectedStoreByProduct,
+  extraSnacks,
   checkedProducts,
   onToggleChecked,
   onClearChecked,
@@ -48,8 +50,20 @@ export default function ShoppingTab({
       aggregateShoppingList(plan, days, mealsById, productsById, customPrices, {
         pantry,
         scrapedByProduct,
+        selectedStoreByProduct,
+        extraSnacks,
       }),
-    [plan, days, mealsById, productsById, customPrices, pantry, scrapedByProduct]
+    [
+      plan,
+      days,
+      mealsById,
+      productsById,
+      customPrices,
+      pantry,
+      scrapedByProduct,
+      selectedStoreByProduct,
+      extraSnacks,
+    ]
   );
 
   const checkedCount = toBuyItems.filter((item) => checkedProducts[item.productId]).length;

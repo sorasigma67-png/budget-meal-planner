@@ -29,18 +29,20 @@ function PriceChangeBadge({ pct }) {
 
 function PriceRow({
   product,
-  customPrices,
+  effectivePrices,
+  isManual,
+  selectedStore,
   scrapedEntry,
   pantryEntry,
-  onSetPrice,
+  onSetManualPrice,
+  onSelectStore,
   onResetOne,
   onUpdatePantry,
 }) {
-  const effectivePrice100 = getProductPrice(product, customPrices);
+  const effectivePrice100 = getProductPrice(product, effectivePrices);
   const effectivePackPrice = Math.round(
     (effectivePrice100 * product.packWeightGrams) / 100
   );
-  const isModified = typeof customPrices[product.id] === 'number';
   const inStock = Boolean(pantryEntry?.inStock);
 
   const [draft100, setDraft100] = useState(String(Math.round(effectivePrice100 * 10) / 10));
@@ -56,7 +58,7 @@ function PriceRow({
     setDraft100(raw);
     const parsed = Number(raw);
     if (raw !== '' && Number.isFinite(parsed) && parsed > 0) {
-      onSetPrice(product.id, parsed);
+      onSetManualPrice(product.id, parsed);
     }
   };
 
@@ -73,7 +75,7 @@ function PriceRow({
     const parsed = Number(raw);
     if (raw !== '' && Number.isFinite(parsed) && parsed > 0) {
       const pricePer100 = (parsed * 100) / product.packWeightGrams;
-      onSetPrice(product.id, Math.round(pricePer100 * 100) / 100);
+      onSetManualPrice(product.id, Math.round(pricePer100 * 100) / 100);
     }
   };
 
@@ -96,8 +98,11 @@ function PriceRow({
             <span className="text-sm font-medium text-[#E6EAF2] truncate">
               {product.name}
             </span>
-            {isModified && (
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+            {isManual && (
+              <span
+                title="Ручная правка цены"
+                className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+              />
             )}
           </div>
           <div className="text-xs text-[#949CAE] tabular-nums">
@@ -139,10 +144,10 @@ function PriceRow({
           <button
             type="button"
             onClick={() => onResetOne(product.id)}
-            disabled={!isModified}
-            title="Сбросить цену этого продукта"
+            disabled={!isManual}
+            title="Сбросить ручную цену этого продукта"
             className={`p-1.5 rounded-lg border transition-colors ${
-              isModified
+              isManual
                 ? 'bg-[#0F1115] border-[#262B36] text-[#949CAE] hover:text-[#E6EAF2] cursor-pointer'
                 : 'border-transparent text-transparent pointer-events-none'
             }`}
@@ -152,7 +157,7 @@ function PriceRow({
         </div>
       </div>
 
-      {/* Pantry ("Есть дома") + Store chips with discount/change badges */}
+      {/* Pantry ("Есть дома") + Store chips */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -192,15 +197,18 @@ function PriceRow({
         )}
 
         {storeRecords.map((rec) => {
-          const isCheapest = scrapedEntry?.best?.store === rec.store;
+          const isSelected =
+            !isManual &&
+            (selectedStore === rec.store ||
+              (!selectedStore && scrapedEntry?.best?.store === rec.store));
           return (
             <button
               key={rec.store}
               type="button"
-              onClick={() => onSetPrice(product.id, rec.price_per_100g)}
-              title={`${rec.product_title} (${rec.raw_price} ₽) — нажмите, чтобы применить`}
+              onClick={() => onSelectStore(product.id, rec.store)}
+              title={`${rec.product_title} (${rec.raw_price} ₽) — выбрать цену этого магазина`}
               className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] tabular-nums transition-colors cursor-pointer ${
-                isCheapest
+                isSelected
                   ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/20'
                   : 'bg-[#0F1115] border-[#262B36] text-[#949CAE] hover:text-[#E6EAF2]'
               }`}
@@ -220,21 +228,25 @@ function PriceRow({
 
 export default function PricesTab({
   products,
-  customPrices,
+  effectivePrices,
+  manualPrices,
+  priceSourceMode,
+  selectedStoreByProduct,
   pricesMeta,
   scrapedByProduct,
   pantry,
   reloadingPrices,
   pricesNotice,
   onReloadPrices,
-  onApplyBestPrices,
-  onSetPrice,
+  onTogglePriceSourceMode,
+  onSetManualPrice,
+  onSelectStore,
   onResetOne,
-  onResetAll,
+  onResetAllManual,
   onUpdatePantry,
 }) {
   const [query, setQuery] = useState('');
-  const modifiedCount = Object.keys(customPrices).length;
+  const manualCount = Object.keys(manualPrices).length;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -247,11 +259,12 @@ export default function PricesTab({
       <PricesStatusCard
         pricesMeta={pricesMeta}
         scrapedByProduct={scrapedByProduct}
-        modifiedCount={modifiedCount}
+        priceSourceMode={priceSourceMode}
+        manualCount={manualCount}
         reloading={reloadingPrices}
         loadNotice={pricesNotice}
         onReloadPrices={onReloadPrices}
-        onApplyBestPrices={onApplyBestPrices}
+        onTogglePriceSourceMode={onTogglePriceSourceMode}
       />
 
       <div className="rounded-xl bg-[#171A21] border border-[#262B36] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -268,16 +281,16 @@ export default function PricesTab({
 
         <button
           type="button"
-          onClick={onResetAll}
-          disabled={modifiedCount === 0}
+          onClick={onResetAllManual}
+          disabled={manualCount === 0}
           className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
-            modifiedCount > 0
+            manualCount > 0
               ? 'bg-[#0F1115] border-[#262B36] text-[#E6EAF2] hover:border-[#373E4D] cursor-pointer'
               : 'bg-[#0F1115]/50 border-[#262B36]/50 text-[#6B7280] cursor-not-allowed'
           }`}
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          Сбросить цены к базовым{modifiedCount > 0 ? ` (${modifiedCount})` : ''}
+          Сбросить ручные правки{manualCount > 0 ? ` (${manualCount})` : ''}
         </button>
       </div>
 
@@ -287,10 +300,13 @@ export default function PricesTab({
             <PriceRow
               key={product.id}
               product={product}
-              customPrices={customPrices}
+              effectivePrices={effectivePrices}
+              isManual={typeof manualPrices[product.id] === 'number'}
+              selectedStore={selectedStoreByProduct?.[product.id]}
               scrapedEntry={scrapedByProduct?.[product.id]}
               pantryEntry={pantry?.[product.id]}
-              onSetPrice={onSetPrice}
+              onSetManualPrice={onSetManualPrice}
+              onSelectStore={onSelectStore}
               onResetOne={onResetOne}
               onUpdatePantry={onUpdatePantry}
             />

@@ -1,4 +1,5 @@
-import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
 
 const STORE_NAMES = [
   { id: 'magnit', label: 'Магнит' },
@@ -27,14 +28,23 @@ function formatUpdatedAt(isoString) {
 export default function PricesStatusCard({
   pricesMeta,
   scrapedByProduct,
-  modifiedCount,
+  priceSourceMode,
+  manualCount,
   reloading,
   loadNotice,
   onReloadPrices,
-  onApplyBestPrices,
+  onTogglePriceSourceMode,
 }) {
+  const [expandedStoreErrors, setExpandedStoreErrors] = useState({});
   const storesMeta = pricesMeta?.stores ?? {};
   const loadedCount = Object.keys(scrapedByProduct ?? {}).length;
+
+  const toggleErrors = (storeId) => {
+    setExpandedStoreErrors((prev) => ({
+      ...prev,
+      [storeId]: !prev[storeId],
+    }));
+  };
 
   return (
     <section className="rounded-xl bg-[#171A21] border border-[#262B36] p-4 space-y-3">
@@ -46,7 +56,7 @@ export default function PricesStatusCard({
           <p className="text-xs text-[#949CAE]">
             Обновлено: <span className="text-[#E6EAF2]">{formatUpdatedAt(pricesMeta?.updated_at)}</span>
             {' · '}позиций: {loadedCount}
-            {' · '}ручных правок: {modifiedCount}
+            {' · '}ручных правок: {manualCount}
           </p>
         </div>
 
@@ -64,52 +74,79 @@ export default function PricesStatusCard({
           {loadedCount > 0 && (
             <button
               type="button"
-              onClick={onApplyBestPrices}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25 transition-colors cursor-pointer"
+              onClick={onTogglePriceSourceMode}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                priceSourceMode === 'best_store'
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                  : 'bg-[#0F1115] border-[#262B36] text-[#949CAE] hover:text-[#E6EAF2]'
+              }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Применить лучшие цены в рацион
+              {priceSourceMode === 'best_store'
+                ? 'Лучшие цены из stores: включены'
+                : 'Применить лучшие цены в рацион'}
             </button>
           )}
         </div>
       </div>
 
-      {/* Store status chips */}
+      {/* Store status chips with clickable error details */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {STORE_NAMES.map(({ id, label }) => {
           const st = storesMeta[id] ?? { status: 'cached', updated_count: 0, errors: [] };
           const badge = STATUS_BADGES[st.status] ?? STATUS_BADGES.cached;
-          const errorsCount = Array.isArray(st.errors) ? st.errors.length : 0;
+          const errors = Array.isArray(st.errors) ? st.errors : [];
+          const isOpen = Boolean(expandedStoreErrors[id]);
 
           return (
             <div
               key={id}
-              className="rounded-lg bg-[#0F1115] border border-[#262B36] px-3 py-2 flex items-center justify-between gap-2"
+              className="rounded-lg bg-[#0F1115] border border-[#262B36] px-3 py-2 space-y-2"
             >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-[#E6EAF2]">{label}</span>
-                  <span
-                    className={`rounded border px-1.5 py-0.2 text-[10px] font-semibold uppercase ${badge.cls}`}
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-[#E6EAF2]">{label}</span>
+                    <span
+                      className={`rounded border px-1.5 py-0.2 text-[10px] font-semibold uppercase ${badge.cls}`}
+                    >
+                      {badge.text}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-[#949CAE] tabular-nums">
+                    Обновлено: {st.updated_count ?? 0}
+                    {errors.length > 0 && (
+                      <span className="text-amber-300"> · ошибок: {errors.length}</span>
+                    )}
+                  </div>
+                </div>
+
+                {errors.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => toggleErrors(id)}
+                    aria-expanded={isOpen}
+                    title="Показать подробности ошибок"
+                    className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 border border-amber-500/30 px-2 py-1 text-[11px] font-medium text-amber-300 hover:bg-amber-500/20 cursor-pointer shrink-0"
                   >
-                    {badge.text}
-                  </span>
-                </div>
-                <div className="text-[11px] text-[#949CAE] tabular-nums">
-                  Обновлено: {st.updated_count ?? 0}
-                  {errorsCount > 0 && (
-                    <span className="text-amber-300"> · ошибок: {errorsCount}</span>
-                  )}
-                </div>
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    {isOpen ? (
+                      <ChevronUp className="w-3 h-3" />
+                    ) : (
+                      <ChevronDown className="w-3 h-3" />
+                    )}
+                  </button>
+                )}
               </div>
 
-              {errorsCount > 0 && (
-                <span
-                  title={st.errors.slice(0, 3).join('\n')}
-                  className="text-amber-400 shrink-0"
-                >
-                  <AlertCircle className="w-4 h-4" />
-                </span>
+              {isOpen && errors.length > 0 && (
+                <ul className="border-t border-[#262B36] pt-2 space-y-1 text-[11px] text-amber-200/90 leading-snug">
+                  {errors.map((err, idx) => (
+                    <li key={idx} className="break-words">
+                      • {err}
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
           );

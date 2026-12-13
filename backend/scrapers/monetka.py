@@ -22,8 +22,18 @@ class MonetkaScraper(BasePlaywrightScraper):
     def build_search_url(self, query: str) -> str:
         return f"https://www.monetka.ru/catalog?search={quote(query)}"
 
+    def build_fallback_search_url(self, query: str) -> str:
+        return f"https://www.monetka.ru/search?q={quote(query)}"
+
     async def extract_dom_candidates(self, page: Page) -> list[dict[str, Any]]:
         try:
+            try:
+                await page.wait_for_selector(
+                    'article, [class*="product"], [class*="ProductCard"], [class*="catalog-item"], [data-product-id]',
+                    timeout=3000,
+                )
+            except Exception:
+                pass
             items = await page.evaluate(
                 """() => {
                     const out = [];

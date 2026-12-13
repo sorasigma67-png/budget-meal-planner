@@ -9,8 +9,88 @@ export function getProductPrice(product, customPrices = {}) {
   return product.pricePer100g;
 }
 
+export function resolveEffectivePrices(
+  products,
+  scrapedByProduct = {},
+  priceSourceMode = 'best_store',
+  selectedStoreByProduct = {},
+  manualPrices = {}
+) {
+  const out = {};
+  for (const product of products) {
+    const pid = product.id;
+    const manual = manualPrices?.[pid];
+    if (typeof manual === 'number' && Number.isFinite(manual) && manual > 0) {
+      out[pid] = manual;
+      continue;
+    }
+
+    const chosenStore = selectedStoreByProduct?.[pid];
+    if (chosenStore && scrapedByProduct?.[pid]?.[chosenStore]?.price_per_100g > 0) {
+      out[pid] = scrapedByProduct[pid][chosenStore].price_per_100g;
+      continue;
+    }
+
+    if (priceSourceMode === 'best_store' && scrapedByProduct?.[pid]?.best?.price_per_100g > 0) {
+      out[pid] = scrapedByProduct[pid].best.price_per_100g;
+      continue;
+    }
+
+    out[pid] = product.pricePer100g;
+  }
+  return out;
+}
+
+export function calculateBjuNorm({
+  sex = 'male',
+  age = 25,
+  weightKg = 75,
+  heightCm = 178,
+  activity = 'medium',
+  goal = 'maintain',
+}) {
+  const w = Math.max(35, Math.min(250, Number(weightKg) || 70));
+  const h = Math.max(120, Math.min(230, Number(heightCm) || 175));
+  const a = Math.max(14, Math.min(100, Number(age) || 25));
+
+  const bmr = 10 * w + 6.25 * h - 5 * a + (sex === 'female' ? -161 : 5);
+  const activityFactors = {
+    low: 1.2,
+    medium: 1.55,
+    high: 1.725,
+  };
+  const goalMultipliers = {
+    lose: 0.85,
+    maintain: 1.0,
+    gain: 1.12,
+  };
+
+  const tdee = bmr * (activityFactors[activity] ?? 1.55);
+  const targetCalories = Math.max(
+    1200,
+    Math.round((tdee * (goalMultipliers[goal] ?? 1.0)) / 10) * 10
+  );
+
+  const proteinPerKg = goal === 'lose' ? 2.1 : goal === 'gain' ? 2.0 : 1.8;
+  const fatPerKg = goal === 'lose' ? 0.8 : goal === 'gain' ? 1.0 : 0.9;
+
+  const targetProtein = Math.round(w * proteinPerKg);
+  const targetFat = Math.round(w * fatPerKg);
+  const targetCarbs = Math.max(
+    50,
+    Math.round((targetCalories - targetProtein * 4 - targetFat * 9) / 4)
+  );
+
+  return {
+    targetCalories,
+    targetProtein,
+    targetFat,
+    targetCarbs,
+  };
+}
+
 export function getScaledIngredients(meal, scale = 1) {
-  return meal.ingredients.map((ing) => ({
+  return (meal?.ingredients ?? []).map((ing) => ({
     ...ing,
     grams: Math.round(ing.scalable ? ing.grams * scale : ing.grams),
   }));
@@ -57,7 +137,13 @@ export function calcMealNutrition(meal, productsById, customPrices = {}, scale =
   };
 }
 
-export function calcPlanTotals(plan, mealsById, productsById, customPrices = {}) {
+export function calcPlanTotals(
+  plan,
+  mealsById,
+  productsById,
+  customPrices = {},
+  extraSnacks = []
+) {
   let cost = 0;
   let protein = 0;
   let fat = 0;
@@ -70,6 +156,15 @@ export function calcPlanTotals(plan, mealsById, productsById, customPrices = {})
     const meal = mealsById[slot.mealId];
     if (!meal) continue;
     const stats = calcMealNutrition(meal, productsById, customPrices, slot.scale ?? 1);
+    cost += stats.rawCost;
+    protein += stats.protein;
+    fat += stats.fat;
+    carbs += stats.carbs;
+    calories += stats.calories;
+  }
+
+  for (const snack of extraSnacks ?? []) {
+    const stats = calcMealNutrition(snack, productsById, customPrices, snack.scale ?? 1);
     cost += stats.rawCost;
     protein += stats.protein;
     fat += stats.fat;
@@ -107,7 +202,12 @@ export function aggregateShoppingList(
   customPrices = {},
   options = {}
 ) {
-  const { pantry = {}, scrapedByProduct = {} } = options;
+  const {
+    pantry = {},
+    scrapedByProduct = {},
+    selectedStoreByProduct = {},
+    extraSnacks = [],
+  } = options;
   const byProduct = new Map();
 
   for (const category of CATEGORIES) {
@@ -120,6 +220,15 @@ export function aggregateShoppingList(
     for (const ing of scaled) {
       const prev = byProduct.get(ing.productId) ?? 0;
       byProduct.set(ing.productId, prev + ing.grams * days);
+    }
+  }
+
+  // Extra store snacks added for today's shopping trip
+  for (const snack of extraSnacks ?? []) {
+    const scaled = getScaledIngredients(snack, snack.scale ?? 1);
+    for (const ing of scaled) {
+      const prev = byProduct.get(ing.productId) ?? 0;
+      byProduct.set(ing.productId, prev + ing.grams);
     }
   }
 
@@ -136,7 +245,6 @@ export function aggregateShoppingList(
     const cost = Math.round((totalGrams / 100) * pricePer100g);
     rationCost += cost;
 
-    // Pantry deduction
     const pantryEntry = pantry?.[productId];
     const inStock = Boolean(pantryEntry?.inStock);
     const gramsLeft =
@@ -151,28 +259,31 @@ export function aggregateShoppingList(
     const toBuyGrams = Math.max(0, Math.round(totalGrams - coveredGrams));
     const fullyInPantry = toBuyGrams === 0;
 
-    // Real pack resolution from scraped store data (if available) or product default
-    const bestScraped = scrapedByProduct?.[productId]?.best;
+    const chosenStore = selectedStoreByProduct?.[productId];
+    const activeScraped =
+      (chosenStore && scrapedByProduct?.[productId]?.[chosenStore]) ||
+      scrapedByProduct?.[productId]?.best;
+
     const hasScrapedPack =
-      bestScraped &&
-      typeof bestScraped.weight_grams === 'number' &&
-      bestScraped.weight_grams > 0 &&
-      typeof bestScraped.raw_price === 'number' &&
-      bestScraped.raw_price > 0;
+      activeScraped &&
+      typeof activeScraped.weight_grams === 'number' &&
+      activeScraped.weight_grams > 0 &&
+      typeof activeScraped.raw_price === 'number' &&
+      activeScraped.raw_price > 0;
 
     const realPackGrams = hasScrapedPack
-      ? Math.round(bestScraped.weight_grams)
+      ? Math.round(activeScraped.weight_grams)
       : product.packWeightGrams;
 
-    // If user customized pricePer100g, scale pack price consistently unless scraped matches
     const hasCustomOverride =
       typeof customPrices?.[productId] === 'number' &&
       Number.isFinite(customPrices[productId]) &&
-      customPrices[productId] > 0;
+      customPrices[productId] > 0 &&
+      (!hasScrapedPack || Math.abs(customPrices[productId] - activeScraped.price_per_100g) > 0.05);
 
     const realPackPrice =
       hasScrapedPack && !hasCustomOverride
-        ? bestScraped.raw_price
+        ? activeScraped.raw_price
         : Math.round((pricePer100g * realPackGrams) / 100);
 
     const packsCount = Math.max(1, Math.ceil(totalGrams / realPackGrams));
@@ -202,8 +313,8 @@ export function aggregateShoppingList(
       boughtGrams,
       leftoverGrams,
       packCost,
-      storeName: hasScrapedPack ? bestScraped.store : null,
-      storeTitle: hasScrapedPack ? bestScraped.product_title : null,
+      storeName: hasScrapedPack ? activeScraped.store : null,
+      storeTitle: hasScrapedPack ? activeScraped.product_title : null,
       cost,
     });
   }

@@ -59,6 +59,7 @@ class BasePlaywrightScraper:
         self.proxy_url = proxy_url
         self.state_file_override = state_file_override
         self.errors: list[str] = []
+        self.store_blocked_reason: str | None = None
 
     def _log(self, msg: str) -> None:
         print(msg, flush=True)
@@ -67,6 +68,9 @@ class BasePlaywrightScraper:
 
     def build_search_url(self, query: str) -> str:
         raise NotImplementedError
+
+    def build_fallback_search_url(self, query: str) -> str | None:
+        return None
 
     _ignored_xhr_hosts: tuple[str, ...] = (
         "mc.yandex.",
@@ -163,6 +167,7 @@ class BasePlaywrightScraper:
         if self.persist_to_db:
             init_db()
         self.errors = []
+        self.store_blocked_reason = None
         results: list[dict[str, Any]] = []
         state_path = self.state_file_override or STATE_FILES.get(self.store)
 
@@ -176,6 +181,9 @@ class BasePlaywrightScraper:
             ctx_kwargs: dict[str, Any] = {
                 "locale": "ru-RU",
                 "viewport": {"width": 1366, "height": 860},
+                "extra_http_headers": {
+                    "Accept-Language": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+                },
                 "user_agent": (
                     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -201,6 +209,10 @@ class BasePlaywrightScraper:
                     record = await self._scrape_single(page, rule)
                     if record:
                         results.append(record)
+
+                    if self.store_blocked_reason:
+                        self._log(f"[{self.store}] Остановка обхода: {self.store_blocked_reason}")
+                        break
 
                     if idx < len(rules) - 1:
                         if should_stop and should_stop():
@@ -234,19 +246,25 @@ class BasePlaywrightScraper:
 
         search_url = self.build_search_url(rule.query)
         page_title = ""
+        nav_status = None
+        nav_server = ""
         try:
             try:
-                await page.goto(search_url, wait_until="domcontentloaded", timeout=15000)
+                nav_resp = await page.goto(search_url, wait_until="domcontentloaded", timeout=15000)
+                if nav_resp is not None:
+                    nav_status = nav_resp.status
+                    nav_server = (nav_resp.headers.get("server") or "").strip()
             except Exception as nav_err:
-                self.errors.append(f"{rule.product_id}: ошибка загрузки страницы ({nav_err})")
+                self.errors.append(f"Ошибка загрузки {search_url}: {nav_err}")
                 self._log(f"[{self.store}] «{rule.query}» -> ошибка загрузки страницы: {nav_err}")
 
-            # Wait up to 11s for at least one relevant JSON response, plus small settle window
-            try:
-                await asyncio.wait_for(json_arrived.wait(), timeout=11.0)
-                await asyncio.sleep(0.8)
-            except asyncio.TimeoutError:
-                pass
+            # Wait up to 11s for at least one relevant JSON response unless navigation returned 401/403
+            if nav_status not in (401, 403):
+                try:
+                    await asyncio.wait_for(json_arrived.wait(), timeout=11.0)
+                    await asyncio.sleep(0.8)
+                except asyncio.TimeoutError:
+                    pass
 
             try:
                 page_title = await page.title()
@@ -254,12 +272,13 @@ class BasePlaywrightScraper:
                 page_title = ""
 
             antibot = await self._detect_antibot(page)
-            if antibot:
-                self.errors.append(f"{rule.product_id}: защита/капча ({antibot})")
-                self._log(
-                    f"[{self.store}] «{rule.query}» -> обнаружена защита/капча ({antibot}). "
-                    "Откройте «Настроить город», чтобы пройти проверку вручную."
-                )
+            if nav_status in (401, 403) or antibot:
+                srv_note = f" ({nav_server})" if nav_server else ""
+                status_note = f"HTTP {nav_status}" if nav_status in (401, 403) else f"защита ({antibot})"
+                reason = f"{status_note}{srv_note} на {self.base_url} — нужна сессия или домашний IP"
+                self.store_blocked_reason = reason
+                self.errors.append(reason)
+                self._log(f"[{self.store}] «{rule.query}» -> {reason}")
 
             xhr_candidates: list[dict[str, Any]] = []
             for entry in captured_json:
@@ -271,11 +290,38 @@ class BasePlaywrightScraper:
             raw_candidates = xhr_candidates
             dom_candidates: list[dict[str, Any]] = []
 
-            if not raw_candidates:
+            if not raw_candidates and not self.store_blocked_reason:
                 dom_candidates = await self.extract_dom_candidates(page)
                 if dom_candidates:
                     raw_candidates = dom_candidates
                     source = "dom"
+
+            # Secondary fallback URL on HTTP 200 when primary page yielded nothing
+            fallback_url = self.build_fallback_search_url(rule.query)
+            if (
+                not raw_candidates
+                and not self.store_blocked_reason
+                and fallback_url
+                and nav_status == 200
+            ):
+                try:
+                    fb_resp = await page.goto(fallback_url, wait_until="domcontentloaded", timeout=15000)
+                    if fb_resp is not None and fb_resp.status == 200:
+                        await asyncio.sleep(2.0)
+                        for entry in captured_json:
+                            xhr_candidates.extend(
+                                extract_candidates_from_json(entry["data"], base_url=self.base_url)
+                            )
+                        if xhr_candidates:
+                            raw_candidates = xhr_candidates
+                            source = "xhr"
+                        else:
+                            dom_candidates = await self.extract_dom_candidates(page)
+                            if dom_candidates:
+                                raw_candidates = dom_candidates
+                                source = "dom"
+                except Exception:
+                    pass
 
             best = select_best_product(raw_candidates, rule)
             if best:
@@ -303,7 +349,7 @@ class BasePlaywrightScraper:
                 return best
 
             # Nothing selected
-            if not antibot:
+            if not antibot and nav_status not in (401, 403):
                 self.errors.append(f"{rule.product_id}: подходящий товар не найден")
             if self.debug:
                 dump_path = self._save_debug_dump(

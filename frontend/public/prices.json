@@ -688,6 +688,132 @@
         "url": "https://www.monetka.ru/",
         "updated_at": "2026-12-13T09:54:16.270581+00:00"
       }
+    },
+    {
+      "id": "ryazhenka",
+      "magnit": {
+        "name": "Ряженка 3.2% 450 г",
+        "pack_price": 63.0,
+        "weight_g": 450,
+        "price_per_100g": 14.0,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Ряженка 3.2% 450 г",
+        "pack_price": 59.0,
+        "weight_g": 450,
+        "price_per_100g": 13.11,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "crispbread",
+      "magnit": {
+        "name": "Хлебцы цельнозерновые 100 г",
+        "pack_price": 42.0,
+        "weight_g": 100,
+        "price_per_100g": 42.0,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Хлебцы ржаные 100 г",
+        "pack_price": 39.0,
+        "weight_g": 100,
+        "price_per_100g": 39.0,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "cream_cheese",
+      "magnit": {
+        "name": "Сыр творожный сливочный 140 г",
+        "pack_price": 119.0,
+        "weight_g": 140,
+        "price_per_100g": 85.0,
+        "prev_price_per_100g": 92.0,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Сыр творожный 140 г",
+        "pack_price": 115.0,
+        "weight_g": 140,
+        "price_per_100g": 82.14,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "broccoli_frozen",
+      "magnit": {
+        "name": "Брокколи замороженная 400 г",
+        "pack_price": 149.0,
+        "weight_g": 400,
+        "price_per_100g": 37.25,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Капуста брокколи 400 г",
+        "pack_price": 145.0,
+        "weight_g": 400,
+        "price_per_100g": 36.25,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "sour_cream",
+      "magnit": {
+        "name": "Сметана 15% 300 г",
+        "pack_price": 89.0,
+        "weight_g": 300,
+        "price_per_100g": 29.67,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Сметана 15% 300 г",
+        "pack_price": 85.0,
+        "weight_g": 300,
+        "price_per_100g": 28.33,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
+    },
+    {
+      "id": "chicken_mince",
+      "magnit": {
+        "name": "Фарш куриный охлажденный 500 г",
+        "pack_price": 189.0,
+        "weight_g": 500,
+        "price_per_100g": 37.8,
+        "prev_price_per_100g": null,
+        "url": "https://magnit.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      },
+      "monetka": {
+        "name": "Фарш из филе цыпленка 500 г",
+        "pack_price": 185.0,
+        "weight_g": 500,
+        "price_per_100g": 37.0,
+        "prev_price_per_100g": null,
+        "url": "https://www.monetka.ru/",
+        "updated_at": "2026-12-13T09:54:16.270581+00:00"
+      }
     }
   ]
 }

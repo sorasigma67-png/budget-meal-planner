@@ -1,13 +1,31 @@
 import { CATEGORIES, SCALES } from '../data/meals.js';
 import { calcMealNutrition, calcPlanTotals, isMealAllowed } from './nutrition.js';
 
-function scoreCombo(protein, calories, targetProtein, targetCalories) {
-  const safeTargetP = Math.max(1, targetProtein);
-  const safeTargetC = Math.max(1, targetCalories);
-  const pDef = Math.max(0, (safeTargetP - protein) / safeTargetP);
-  const pExc = Math.max(0, (protein - safeTargetP) / safeTargetP);
-  const cDiff = Math.abs(calories - safeTargetC) / safeTargetC;
-  return pDef * 4.0 + pExc * 0.25 + cDiff * 1.5;
+function getDefaultMacroTargets(settings) {
+  const targetProtein = Math.max(1, Number(settings.targetProtein) || 120);
+  const targetCalories = Math.max(1, Number(settings.targetCalories) || 2200);
+  const targetFat =
+    Number(settings.targetFat) > 0
+      ? Number(settings.targetFat)
+      : Math.max(40, Math.round((targetCalories * 0.28) / 9));
+  const targetCarbs =
+    Number(settings.targetCarbs) > 0
+      ? Number(settings.targetCarbs)
+      : Math.max(
+          50,
+          Math.round(Math.max(0, targetCalories - targetProtein * 4 - targetFat * 9) / 4)
+        );
+  return { targetProtein, targetCalories, targetFat, targetCarbs };
+}
+
+function scoreCombo(protein, fat, carbs, calories, targets) {
+  const { targetProtein, targetCalories, targetFat, targetCarbs } = targets;
+  const pDef = Math.max(0, (targetProtein - protein) / targetProtein);
+  const pExc = Math.max(0, (protein - targetProtein) / targetProtein);
+  const cDiff = Math.abs(calories - targetCalories) / targetCalories;
+  const fDiff = Math.abs(fat - targetFat) / targetFat;
+  const cbDiff = Math.abs(carbs - targetCarbs) / targetCarbs;
+  return pDef * 3.5 + pExc * 0.35 + cDiff * 1.8 + fDiff * 1.2 + cbDiff * 1.2;
 }
 
 function buildSlotCandidates(
@@ -32,6 +50,8 @@ function buildSlotCandidates(
           locked: true,
           cost: stats.rawCost,
           protein: stats.protein,
+          fat: stats.fat,
+          carbs: stats.carbs,
           calories: stats.calories,
         },
       ];
@@ -60,6 +80,8 @@ function buildSlotCandidates(
         locked: false,
         cost: stats.rawCost,
         protein: stats.protein,
+        fat: stats.fat,
+        carbs: stats.carbs,
         calories: stats.calories,
       });
     }
@@ -67,24 +89,45 @@ function buildSlotCandidates(
   return candidates;
 }
 
-function prunePairs(listA, listB, targetProtein, targetCalories) {
+function prunePairs(listA, listB, targets, currentSet, recentSet, randomize) {
   const rawPairs = [];
+  const halfP = Math.max(1, targets.targetProtein / 2);
+  const halfC = Math.max(1, targets.targetCalories / 2);
+  const halfF = Math.max(1, targets.targetFat / 2);
+  const halfCb = Math.max(1, targets.targetCarbs / 2);
+
   for (const a of listA) {
     for (const b of listB) {
       const cost = a.cost + b.cost;
       const protein = a.protein + b.protein;
+      const fat = a.fat + b.fat;
+      const carbs = a.carbs + b.carbs;
       const calories = a.calories + b.calories;
-      // Local heuristic score favors high protein-to-target and reasonable calories
-      const halfTargetP = Math.max(1, targetProtein / 2);
-      const halfTargetC = Math.max(1, targetCalories / 2);
+
+      let penalty = 0;
+      if (randomize) {
+        if (!a.locked) {
+          if (currentSet.has(a.mealId)) penalty += 0.6;
+          if (recentSet.has(a.mealId)) penalty += 0.45;
+        }
+        if (!b.locked) {
+          if (currentSet.has(b.mealId)) penalty += 0.6;
+          if (recentSet.has(b.mealId)) penalty += 0.45;
+        }
+      }
+
       const quality =
-        Math.min(1.15, protein / halfTargetP) * 3.0 -
-        Math.abs(calories - halfTargetC) / halfTargetC;
-      rawPairs.push({ a, b, cost, protein, calories, quality });
+        Math.min(1.15, protein / halfP) * 2.8 -
+        Math.abs(calories - halfC) / halfC -
+        (Math.abs(fat - halfF) / halfF) * 0.6 -
+        (Math.abs(carbs - halfCb) / halfCb) * 0.6 -
+        penalty;
+
+      rawPairs.push({ a, b, cost, protein, fat, carbs, calories, quality });
     }
   }
 
-  if (rawPairs.length <= 45) return rawPairs;
+  if (rawPairs.length <= 60) return rawPairs;
 
   const buckets = new Map();
   let cheapest = rawPairs[0];
@@ -97,9 +140,9 @@ function prunePairs(listA, listB, targetProtein, targetCalories) {
     const bucketKey = Math.floor(pair.cost / 20);
     const list = buckets.get(bucketKey) ?? [];
     list.push(pair);
-    if (list.length > 4) {
+    if (list.length > 6) {
       list.sort((x, y) => y.quality - x.quality);
-      list.length = 2;
+      list.length = 3;
     }
     buckets.set(bucketKey, list);
   }
@@ -118,7 +161,7 @@ function prunePairs(listA, listB, targetProtein, targetCalories) {
   addUnique(highestProtein);
   for (const list of buckets.values()) {
     list.sort((x, y) => y.quality - x.quality);
-    for (const p of list.slice(0, 2)) {
+    for (const p of list.slice(0, 3)) {
       addUnique(p);
     }
   }
@@ -151,11 +194,6 @@ function comboToPlan(pairAB, pairCD) {
   };
 }
 
-function isSamePlanMeals(planA, planB) {
-  if (!planA || !planB) return false;
-  return CATEGORIES.every((cat) => planA[cat]?.mealId === planB[cat]?.mealId);
-}
-
 export function buildDiagnosticHint({
   totals,
   settings,
@@ -185,6 +223,25 @@ export function buildDiagnosticHint({
   return null;
 }
 
+function sumExtraSnacks(extraSnacks, productsById, customPrices) {
+  let cost = 0;
+  let protein = 0;
+  let fat = 0;
+  let carbs = 0;
+  let calories = 0;
+
+  for (const snack of extraSnacks ?? []) {
+    const stats = calcMealNutrition(snack, productsById, customPrices, snack.scale ?? 1);
+    cost += stats.rawCost;
+    protein += stats.protein;
+    fat += stats.fat;
+    carbs += stats.carbs;
+    calories += stats.calories;
+  }
+
+  return { cost, protein, fat, carbs, calories };
+}
+
 export function buildMealPlan({
   settings,
   currentPlan = null,
@@ -192,11 +249,18 @@ export function buildMealPlan({
   customPrices = {},
   meals,
   blacklistedIds = [],
+  recentMealIds = [],
+  extraSnacks = [],
   randomize = false,
 }) {
   const budget = Math.max(0, Number(settings.budget) || 0);
-  const targetProtein = Math.max(1, Number(settings.targetProtein) || 120);
-  const targetCalories = Math.max(1, Number(settings.targetCalories) || 2200);
+  const targets = getDefaultMacroTargets(settings);
+  const extras = sumExtraSnacks(extraSnacks, productsById, customPrices);
+
+  const currentMealIds = new Set(
+    CATEGORIES.map((cat) => currentPlan?.[cat]?.mealId).filter(Boolean)
+  );
+  const recentSet = new Set(recentMealIds);
 
   const slotCandidates = {
     breakfast: buildSlotCandidates(
@@ -237,22 +301,35 @@ export function buildMealPlan({
     ),
   };
 
-  const lockedCost = CATEGORIES.reduce((sum, cat) => {
-    const first = slotCandidates[cat][0];
-    return first?.locked ? sum + first.cost : sum;
-  }, 0);
+  const lockedCost =
+    extras.cost +
+    CATEGORIES.reduce((sum, cat) => {
+      const first = slotCandidates[cat][0];
+      return first?.locked ? sum + first.cost : sum;
+    }, 0);
+
+  const remainingTargets = {
+    targetProtein: Math.max(10, targets.targetProtein - extras.protein),
+    targetCalories: Math.max(200, targets.targetCalories - extras.calories),
+    targetFat: Math.max(10, targets.targetFat - extras.fat),
+    targetCarbs: Math.max(20, targets.targetCarbs - extras.carbs),
+  };
 
   const pairsAB = prunePairs(
     slotCandidates.breakfast,
     slotCandidates.lunch,
-    targetProtein,
-    targetCalories
+    remainingTargets,
+    currentMealIds,
+    recentSet,
+    randomize
   );
   const pairsCD = prunePairs(
     slotCandidates.dinner,
     slotCandidates.snack,
-    targetProtein,
-    targetCalories
+    remainingTargets,
+    currentMealIds,
+    recentSet,
+    randomize
   );
 
   const withinBudget = [];
@@ -261,19 +338,40 @@ export function buildMealPlan({
 
   for (const ab of pairsAB) {
     for (const cd of pairsCD) {
-      const cost = ab.cost + cd.cost;
-      const protein = ab.protein + cd.protein;
-      const calories = ab.calories + cd.calories;
+      const cost = ab.cost + cd.cost + extras.cost;
+      const protein = ab.protein + cd.protein + extras.protein;
+      const fat = ab.fat + cd.fat + extras.fat;
+      const carbs = ab.carbs + cd.carbs + extras.carbs;
+      const calories = ab.calories + cd.calories + extras.calories;
 
-      if (protein >= targetProtein * 0.95) {
+      if (protein >= targets.targetProtein * 0.95) {
         if (!cheapestAchievingProtein || cost < cheapestAchievingProtein.cost) {
           cheapestAchievingProtein = { cost, protein };
         }
       }
 
       if (cost <= budget) {
-        const loss = scoreCombo(protein, calories, targetProtein, targetCalories);
-        withinBudget.push({ ab, cd, cost, protein, calories, loss });
+        const baseLoss = scoreCombo(protein, fat, carbs, calories, targets);
+        let rotationPenalty = 0;
+        if (randomize) {
+          for (const slot of [ab.a, ab.b, cd.a, cd.b]) {
+            if (!slot.locked) {
+              if (currentMealIds.has(slot.mealId)) rotationPenalty += 0.35;
+              if (recentSet.has(slot.mealId)) rotationPenalty += 0.25;
+            }
+          }
+        }
+        withinBudget.push({
+          ab,
+          cd,
+          cost,
+          protein,
+          fat,
+          carbs,
+          calories,
+          baseLoss,
+          rankLoss: baseLoss + rotationPenalty,
+        });
       } else {
         if (
           !cheapestOverBudget ||
@@ -290,7 +388,7 @@ export function buildMealPlan({
 
   if (withinBudget.length === 0) {
     const chosenPlan = comboToPlan(cheapestOverBudget.ab, cheapestOverBudget.cd);
-    const totals = calcPlanTotals(chosenPlan, mealsById, productsById, customPrices);
+    const totals = calcPlanTotals(chosenPlan, mealsById, productsById, customPrices, extraSnacks);
     const hint = buildDiagnosticHint({ totals, settings, lockedCost });
     return {
       plan: chosenPlan,
@@ -300,21 +398,17 @@ export function buildMealPlan({
     };
   }
 
-  withinBudget.sort((x, y) => x.loss - y.loss);
+  withinBudget.sort((x, y) => x.rankLoss - y.rankLoss);
   const best = withinBudget[0];
 
   let picked = best;
   if (randomize && withinBudget.length > 1) {
-    const nearOptimal = withinBudget.filter((c) => c.loss <= best.loss + 0.08).slice(0, 6);
-    const different = nearOptimal.filter(
-      (c) => !isSamePlanMeals(comboToPlan(c.ab, c.cd), currentPlan)
-    );
-    const pool = different.length > 0 ? different : nearOptimal;
-    picked = pool[Math.floor(Math.random() * pool.length)];
+    const topPool = withinBudget.filter((c) => c.rankLoss <= best.rankLoss + 0.14).slice(0, 6);
+    picked = topPool[Math.floor(Math.random() * topPool.length)];
   }
 
   const chosenPlan = comboToPlan(picked.ab, picked.cd);
-  const totals = calcPlanTotals(chosenPlan, mealsById, productsById, customPrices);
+  const totals = calcPlanTotals(chosenPlan, mealsById, productsById, customPrices, extraSnacks);
 
   const minExtraRubForProtein = cheapestAchievingProtein
     ? Math.max(0, Math.round(cheapestAchievingProtein.cost - budget))
@@ -344,6 +438,7 @@ export function findReplacementForSlot({
   meals,
   blacklistedIds = [],
   recentIds = [],
+  extraSnacks = [],
 }) {
   const currentSlot = currentPlan?.[category];
   const currentMealId = currentSlot?.mealId;
@@ -372,9 +467,12 @@ export function findReplacementForSlot({
   const nonRecent = basePool.filter((m) => !recentIds.includes(m.id));
   const pool = nonRecent.length > 0 ? nonRecent : basePool;
 
-  let otherCost = 0;
-  let otherProtein = 0;
-  let otherCalories = 0;
+  const extras = sumExtraSnacks(extraSnacks, productsById, customPrices);
+  let otherCost = extras.cost;
+  let otherProtein = extras.protein;
+  let otherFat = extras.fat;
+  let otherCarbs = extras.carbs;
+  let otherCalories = extras.calories;
 
   for (const cat of CATEGORIES) {
     if (cat === category) continue;
@@ -385,12 +483,13 @@ export function findReplacementForSlot({
     const stats = calcMealNutrition(meal, productsById, customPrices, slot.scale ?? 1);
     otherCost += stats.rawCost;
     otherProtein += stats.protein;
+    otherFat += stats.fat;
+    otherCarbs += stats.carbs;
     otherCalories += stats.calories;
   }
 
   const budget = Math.max(0, Number(settings.budget) || 0);
-  const targetProtein = Math.max(1, Number(settings.targetProtein) || 120);
-  const targetCalories = Math.max(1, Number(settings.targetCalories) || 2200);
+  const targets = getDefaultMacroTargets(settings);
 
   let bestWithin = null;
   let cheapestOver = null;
@@ -400,10 +499,12 @@ export function findReplacementForSlot({
       const stats = calcMealNutrition(meal, productsById, customPrices, scale);
       const totalCost = otherCost + stats.rawCost;
       const totalProtein = otherProtein + stats.protein;
+      const totalFat = otherFat + stats.fat;
+      const totalCarbs = otherCarbs + stats.carbs;
       const totalCalories = otherCalories + stats.calories;
 
       if (totalCost <= budget) {
-        const loss = scoreCombo(totalProtein, totalCalories, targetProtein, targetCalories);
+        const loss = scoreCombo(totalProtein, totalFat, totalCarbs, totalCalories, targets);
         if (!bestWithin || loss < bestWithin.loss) {
           bestWithin = { mealId: meal.id, scale, loss };
         }

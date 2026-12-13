@@ -1,8 +1,23 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Plus, ShoppingBasket, Tags, Utensils } from 'lucide-react';
+import {
+  Lock,
+  Plus,
+  ShoppingBag,
+  ShoppingBasket,
+  Sparkles,
+  Tags,
+  Trash2,
+  Unlock,
+  Utensils,
+} from 'lucide-react';
 import { PRODUCTS, PRODUCTS_BY_ID } from './data/products.js';
 import { CATEGORIES, MEALS } from './data/meals.js';
-import { calcPlanTotals, parseStaticPricesJson } from './utils/nutrition.js';
+import {
+  calcMealNutrition,
+  calcPlanTotals,
+  parseStaticPricesJson,
+  resolveEffectivePrices,
+} from './utils/nutrition.js';
 import {
   buildDiagnosticHint,
   buildMealPlan,
@@ -14,11 +29,16 @@ import MealCard from './components/MealCard.jsx';
 import ShoppingTab from './components/ShoppingTab.jsx';
 import PricesTab from './components/PricesTab.jsx';
 import CustomMealModal from './components/CustomMealModal.jsx';
+import BjuCalculatorModal from './components/BjuCalculatorModal.jsx';
+import QuickSnackModal from './components/QuickSnackModal.jsx';
 
 const STORAGE_KEYS = {
   settings: 'ration_settings_v1',
-  customPrices: 'ration_prices_v1',
+  manualPrices: 'ration_manual_prices_v2',
+  priceSourceMode: 'ration_price_source_mode_v2',
+  selectedStores: 'ration_selected_stores_v2',
   plan: 'ration_plan_v1',
+  extraSnacks: 'ration_extra_snacks_v1',
   shoppingDays: 'ration_shopping_days_v1',
   checkedProducts: 'ration_checked_v1',
   pantry: 'ration_pantry_v1',
@@ -31,6 +51,8 @@ const DEFAULT_SETTINGS = {
   budget: 450,
   targetProtein: 120,
   targetCalories: 2200,
+  targetFat: 65,
+  targetCarbs: 260,
   equipment: ['none', 'microwave', 'multicooker', 'stove'],
   prepMode: 'daily',
   batchDays: 2,
@@ -68,9 +90,87 @@ function isValidPlan(candidate, mealsById) {
   });
 }
 
+function ExtraSnackCard({
+  snack,
+  effectivePrices,
+  onToggleLock,
+  onRemove,
+  onFitDay,
+}) {
+  const stats = calcMealNutrition(snack, PRODUCTS_BY_ID, effectivePrices, snack.scale ?? 1);
+  return (
+    <article
+      className={`rounded-xl bg-[#171A21] border p-4 space-y-2.5 ${
+        snack.locked ? 'border-emerald-500/45' : 'border-[#262B36]'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+              Перекус из магазина
+            </span>
+            <span className="text-[11px] text-[#949CAE]">• Без готовки</span>
+          </div>
+          <h3 className="text-sm sm:text-base font-semibold text-[#E6EAF2] leading-snug">
+            {snack.name}
+          </h3>
+        </div>
+        <div className="text-base font-semibold text-[#E6EAF2] tabular-nums shrink-0">
+          {stats.cost} ₽
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums">
+          <span className="text-emerald-400 font-semibold">Б {stats.protein} г</span>
+          <span className="text-[#949CAE]">Ж {stats.fat} г</span>
+          <span className="text-[#949CAE]">У {stats.carbs} г</span>
+          <span className="text-[#E6EAF2] font-medium">{stats.calories} ккал</span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onFitDay}
+            title="Пересобрать остальной день с учетом этого перекуса"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#0F1115] border border-[#262B36] px-2.5 py-1 text-[11px] font-medium text-emerald-300 hover:border-emerald-500/40 cursor-pointer"
+          >
+            <Sparkles className="w-3 h-3" />
+            Подогнать день
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onToggleLock(snack.id)}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium cursor-pointer ${
+              snack.locked
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                : 'bg-[#0F1115] border-[#262B36] text-[#949CAE]'
+            }`}
+          >
+            {snack.locked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onRemove(snack.id)}
+            title="Удалить перекус"
+            className="p-1.5 rounded-lg bg-[#0F1115] border border-[#262B36] text-[#949CAE] hover:text-rose-400 cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('ration');
   const [customMealModalOpen, setCustomMealModalOpen] = useState(false);
+  const [bjuModalOpen, setBjuModalOpen] = useState(false);
+  const [quickSnackModalOpen, setQuickSnackModalOpen] = useState(false);
 
   const [customMeals, setCustomMeals] = useState(() => {
     const saved = readStorage(STORAGE_KEYS.customMealsLocal, []);
@@ -94,6 +194,12 @@ export default function App() {
       targetCalories: Number.isFinite(Number(saved.targetCalories))
         ? Number(saved.targetCalories)
         : DEFAULT_SETTINGS.targetCalories,
+      targetFat: Number.isFinite(Number(saved.targetFat))
+        ? Number(saved.targetFat)
+        : DEFAULT_SETTINGS.targetFat,
+      targetCarbs: Number.isFinite(Number(saved.targetCarbs))
+        ? Number(saved.targetCarbs)
+        : DEFAULT_SETTINGS.targetCarbs,
       equipment: Array.isArray(saved.equipment)
         ? saved.equipment
         : DEFAULT_SETTINGS.equipment,
@@ -102,8 +208,17 @@ export default function App() {
     };
   });
 
-  const [customPrices, setCustomPrices] = useState(() => {
-    const saved = readStorage(STORAGE_KEYS.customPrices, {});
+  // Separated price state: store mode/selection NEVER pollutes manualPrices
+  const [manualPrices, setManualPrices] = useState(() => {
+    const saved = readStorage(STORAGE_KEYS.manualPrices, {});
+    return saved && typeof saved === 'object' ? saved : {};
+  });
+  const [priceSourceMode, setPriceSourceMode] = useState(() => {
+    const saved = readStorage(STORAGE_KEYS.priceSourceMode, 'best_store');
+    return saved === 'base' ? 'base' : 'best_store';
+  });
+  const [selectedStoreByProduct, setSelectedStoreByProduct] = useState(() => {
+    const saved = readStorage(STORAGE_KEYS.selectedStores, {});
     return saved && typeof saved === 'object' ? saved : {};
   });
 
@@ -116,6 +231,34 @@ export default function App() {
     const saved = readStorage(STORAGE_KEYS.pantry, {});
     return saved && typeof saved === 'object' ? saved : {};
   });
+
+  const [extraSnacks, setExtraSnacks] = useState(() => {
+    const saved = readStorage(STORAGE_KEYS.extraSnacks, []);
+    return Array.isArray(saved) ? saved : [];
+  });
+
+  const [pricesMeta, setPricesMeta] = useState(() => {
+    const backup = readStorage(STORAGE_KEYS.pricesSnapshot, null);
+    return backup ? parseStaticPricesJson(backup).meta : null;
+  });
+  const [scrapedByProduct, setScrapedByProduct] = useState(() => {
+    const backup = readStorage(STORAGE_KEYS.pricesSnapshot, null);
+    return backup ? parseStaticPricesJson(backup).byProduct : {};
+  });
+  const [reloadingPrices, setReloadingPrices] = useState(false);
+  const [pricesNotice, setPricesNotice] = useState('');
+
+  const effectivePrices = useMemo(
+    () =>
+      resolveEffectivePrices(
+        PRODUCTS,
+        scrapedByProduct,
+        priceSourceMode,
+        selectedStoreByProduct,
+        manualPrices
+      ),
+    [scrapedByProduct, priceSourceMode, selectedStoreByProduct, manualPrices]
+  );
 
   const [plan, setPlan] = useState(() => {
     const initialMeals = [...MEALS, ...(readStorage(STORAGE_KEYS.customMealsLocal, []) || [])];
@@ -143,17 +286,7 @@ export default function App() {
     return saved && typeof saved === 'object' ? saved : {};
   });
 
-  const [pricesMeta, setPricesMeta] = useState(() => {
-    const backup = readStorage(STORAGE_KEYS.pricesSnapshot, null);
-    return backup ? parseStaticPricesJson(backup).meta : null;
-  });
-  const [scrapedByProduct, setScrapedByProduct] = useState(() => {
-    const backup = readStorage(STORAGE_KEYS.pricesSnapshot, null);
-    return backup ? parseStaticPricesJson(backup).byProduct : {};
-  });
-  const [reloadingPrices, setReloadingPrices] = useState(false);
-  const [pricesNotice, setPricesNotice] = useState('');
-
+  const recentPlanMealIdsRef = useRef([]);
   const recentReplacementsRef = useRef({
     breakfast: [],
     lunch: [],
@@ -172,7 +305,6 @@ export default function App() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         raw = await res.json();
       } catch {
-        // Fallback to clean ./prices.json URL so Service Worker NetworkFirst cache answers offline
         const swRes = await fetch('./prices.json');
         if (!swRes.ok) throw new Error(`HTTP ${swRes.status}`);
         raw = await swRes.json();
@@ -197,8 +329,14 @@ export default function App() {
   }, []);
 
   useEffect(() => writeStorage(STORAGE_KEYS.settings, settings), [settings]);
-  useEffect(() => writeStorage(STORAGE_KEYS.customPrices, customPrices), [customPrices]);
+  useEffect(() => writeStorage(STORAGE_KEYS.manualPrices, manualPrices), [manualPrices]);
+  useEffect(() => writeStorage(STORAGE_KEYS.priceSourceMode, priceSourceMode), [priceSourceMode]);
+  useEffect(
+    () => writeStorage(STORAGE_KEYS.selectedStores, selectedStoreByProduct),
+    [selectedStoreByProduct]
+  );
   useEffect(() => writeStorage(STORAGE_KEYS.plan, plan), [plan]);
+  useEffect(() => writeStorage(STORAGE_KEYS.extraSnacks, extraSnacks), [extraSnacks]);
   useEffect(() => writeStorage(STORAGE_KEYS.shoppingDays, shoppingDays), [shoppingDays]);
   useEffect(() => writeStorage(STORAGE_KEYS.checkedProducts, checkedProducts), [checkedProducts]);
   useEffect(() => writeStorage(STORAGE_KEYS.pantry, pantry), [pantry]);
@@ -209,8 +347,8 @@ export default function App() {
   useEffect(() => writeStorage(STORAGE_KEYS.customMealsLocal, customMeals), [customMeals]);
 
   const totals = useMemo(
-    () => calcPlanTotals(plan, mealsById, PRODUCTS_BY_ID, customPrices),
-    [plan, mealsById, customPrices]
+    () => calcPlanTotals(plan, mealsById, PRODUCTS_BY_ID, effectivePrices, extraSnacks),
+    [plan, mealsById, effectivePrices, extraSnacks]
   );
 
   const liveHint = useMemo(() => {
@@ -238,18 +376,36 @@ export default function App() {
     });
   };
 
-  const handleGenerate = () => {
+  const runPlannerWithRotation = (snacksList = extraSnacks, customSettings = settings) => {
+    const currentIds = CATEGORIES.map((c) => plan?.[c]?.mealId).filter(Boolean);
+    const updatedRecent = Array.from(
+      new Set([...currentIds, ...recentPlanMealIdsRef.current])
+    ).slice(0, 16);
+    recentPlanMealIdsRef.current = updatedRecent;
+
     const result = buildMealPlan({
-      settings,
+      settings: customSettings,
       currentPlan: plan,
       productsById: PRODUCTS_BY_ID,
-      customPrices,
+      customPrices: effectivePrices,
       meals: allMeals,
       blacklistedIds: blacklistedMealIds,
+      recentMealIds: updatedRecent,
+      extraSnacks: snacksList,
       randomize: true,
     });
     setPlan(result.plan);
     setPlannerHint(result.hint);
+  };
+
+  const handleGenerate = () => {
+    runPlannerWithRotation(extraSnacks, settings);
+  };
+
+  const handleApplyBjuNorm = (norm) => {
+    const nextSettings = { ...settings, ...norm };
+    setSettings(nextSettings);
+    setPlannerHint(null);
   };
 
   const handleToggleLock = (category) => {
@@ -277,7 +433,7 @@ export default function App() {
     setPlannerHint(null);
     const currentId = plan[category]?.mealId;
     const history = recentReplacementsRef.current[category] ?? [];
-    const nextHistory = currentId ? [...history, currentId].slice(-4) : history;
+    const nextHistory = currentId ? [...history, currentId].slice(-10) : history;
     recentReplacementsRef.current[category] = nextHistory;
 
     const replacement = findReplacementForSlot({
@@ -285,10 +441,11 @@ export default function App() {
       currentPlan: plan,
       settings,
       productsById: PRODUCTS_BY_ID,
-      customPrices,
+      customPrices: effectivePrices,
       meals: allMeals,
       blacklistedIds: [...blacklistedMealIds, ...extraBlacklist],
       recentIds: nextHistory,
+      extraSnacks,
     });
 
     const keepLocked =
@@ -323,9 +480,7 @@ export default function App() {
       id: `custom_${Date.now().toString(36)}`,
       isCustom: true,
     };
-
     setCustomMeals((prev) => [created, ...prev]);
-
     setPlan((prev) => ({
       ...prev,
       [created.category]: {
@@ -343,36 +498,58 @@ export default function App() {
     }
   };
 
-  const handleSetPrice = (productId, pricePer100g) => {
-    setPlannerHint(null);
-    setCustomPrices((prev) => ({ ...prev, [productId]: pricePer100g }));
+  const handleAddExtraSnack = (snack, shouldFitDay) => {
+    const nextSnacks = [...extraSnacks, snack];
+    setExtraSnacks(nextSnacks);
+    if (shouldFitDay) {
+      runPlannerWithRotation(nextSnacks, settings);
+    }
   };
 
-  const handleResetOnePrice = (productId) => {
+  const handleToggleSnackLock = (snackId) => {
+    setExtraSnacks((prev) =>
+      prev.map((s) => (s.id === snackId ? { ...s, locked: !s.locked } : s))
+    );
+  };
+
+  const handleRemoveExtraSnack = (snackId) => {
+    setExtraSnacks((prev) => prev.filter((s) => s.id !== snackId));
+  };
+
+  const handleSetManualPrice = (productId, pricePer100g) => {
     setPlannerHint(null);
-    setCustomPrices((prev) => {
+    setManualPrices((prev) => ({ ...prev, [productId]: pricePer100g }));
+  };
+
+  const handleSelectStoreForProduct = (productId, store) => {
+    setPlannerHint(null);
+    setManualPrices((prev) => {
+      if (!(productId in prev)) return prev;
+      const next = { ...prev };
+      delete next[productId];
+      return next;
+    });
+    setSelectedStoreByProduct((prev) => ({ ...prev, [productId]: store }));
+  };
+
+  const handleResetOneManual = (productId) => {
+    setPlannerHint(null);
+    setManualPrices((prev) => {
       const next = { ...prev };
       delete next[productId];
       return next;
     });
   };
 
-  const handleResetAllPrices = () => {
+  const handleResetAllManual = () => {
     setPlannerHint(null);
-    setCustomPrices({});
+    setManualPrices({});
   };
 
-  const handleApplyBestScrapedPrices = () => {
+  const handleTogglePriceSourceMode = () => {
     setPlannerHint(null);
-    setCustomPrices((prev) => {
-      const next = { ...prev };
-      for (const [pid, entry] of Object.entries(scrapedByProduct)) {
-        if (entry?.best?.price_per_100g > 0) {
-          next[pid] = entry.best.price_per_100g;
-        }
-      }
-      return next;
-    });
+    setSelectedStoreByProduct({});
+    setPriceSourceMode((prev) => (prev === 'best_store' ? 'base' : 'best_store'));
   };
 
   const handleUpdatePantry = (productId, entry) => {
@@ -406,13 +583,16 @@ export default function App() {
 
   const handleExportData = () => {
     const payload = {
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       settings,
-      customPrices,
+      manualPrices,
+      priceSourceMode,
+      selectedStoreByProduct,
       customMeals,
       blacklistedMealIds,
       pantry,
+      extraSnacks,
       shoppingDays,
       checkedProducts,
       plan,
@@ -442,14 +622,25 @@ export default function App() {
     if (data.settings && typeof data.settings === 'object') {
       setSettings((prev) => ({ ...prev, ...data.settings }));
     }
-    if (data.customPrices && typeof data.customPrices === 'object') {
-      setCustomPrices(data.customPrices);
+    if (data.manualPrices && typeof data.manualPrices === 'object') {
+      setManualPrices(data.manualPrices);
+    } else if (data.customPrices && typeof data.customPrices === 'object') {
+      setManualPrices(data.customPrices);
+    }
+    if (data.priceSourceMode === 'base' || data.priceSourceMode === 'best_store') {
+      setPriceSourceMode(data.priceSourceMode);
+    }
+    if (data.selectedStoreByProduct && typeof data.selectedStoreByProduct === 'object') {
+      setSelectedStoreByProduct(data.selectedStoreByProduct);
     }
     if (Array.isArray(data.blacklistedMealIds)) {
       setBlacklistedMealIds(data.blacklistedMealIds);
     }
     if (data.pantry && typeof data.pantry === 'object') {
       setPantry(data.pantry);
+    }
+    if (Array.isArray(data.extraSnacks)) {
+      setExtraSnacks(data.extraSnacks);
     }
     if ([1, 3, 7].includes(data.shoppingDays)) {
       setShoppingDays(data.shoppingDays);
@@ -512,6 +703,7 @@ export default function App() {
                 settings={settings}
                 onUpdateSettings={handleUpdateSettings}
                 onGenerate={handleGenerate}
+                onOpenBjuCalculator={() => setBjuModalOpen(true)}
                 blacklistedMealIds={blacklistedMealIds}
                 mealsById={mealsById}
                 onRestoreBlacklisted={handleRestoreBlacklisted}
@@ -522,19 +714,30 @@ export default function App() {
             </div>
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs text-[#949CAE]">
                   Блюда на день{' '}
                   {batchDays > 1 ? `(обед и ужин с запасом на ${batchDays} дня)` : ''}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setCustomMealModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#171A21] border border-[#262B36] px-3 py-1.5 text-xs font-medium text-emerald-400 hover:border-emerald-500/50 transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Свое блюдо
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setQuickSnackModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-colors cursor-pointer"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    + Перекус из магазина
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setCustomMealModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#171A21] border border-[#262B36] px-3 py-1.5 text-xs font-medium text-[#E6EAF2] hover:border-[#373E4D] transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-emerald-400" />
+                    Свое блюдо
+                  </button>
+                </div>
               </div>
 
               {CATEGORIES.map((category) => {
@@ -547,7 +750,7 @@ export default function App() {
                     slot={slot}
                     meal={meal}
                     productsById={PRODUCTS_BY_ID}
-                    customPrices={customPrices}
+                    customPrices={effectivePrices}
                     batchDays={batchDays}
                     onToggleLock={handleToggleLock}
                     onReplace={handleReplace}
@@ -557,6 +760,17 @@ export default function App() {
                   />
                 );
               })}
+
+              {extraSnacks.map((snack) => (
+                <ExtraSnackCard
+                  key={snack.id}
+                  snack={snack}
+                  effectivePrices={effectivePrices}
+                  onToggleLock={handleToggleSnackLock}
+                  onRemove={handleRemoveExtraSnack}
+                  onFitDay={() => runPlannerWithRotation(extraSnacks, settings)}
+                />
+              ))}
             </div>
           </div>
         )}
@@ -568,9 +782,11 @@ export default function App() {
             onChangeDays={setShoppingDays}
             mealsById={mealsById}
             productsById={PRODUCTS_BY_ID}
-            customPrices={customPrices}
+            customPrices={effectivePrices}
             pantry={pantry}
             scrapedByProduct={scrapedByProduct}
+            selectedStoreByProduct={selectedStoreByProduct}
+            extraSnacks={extraSnacks}
             checkedProducts={checkedProducts}
             onToggleChecked={handleToggleChecked}
             onClearChecked={handleClearChecked}
@@ -583,17 +799,21 @@ export default function App() {
         {activeTab === 'prices' && (
           <PricesTab
             products={PRODUCTS}
-            customPrices={customPrices}
+            effectivePrices={effectivePrices}
+            manualPrices={manualPrices}
+            priceSourceMode={priceSourceMode}
+            selectedStoreByProduct={selectedStoreByProduct}
             pricesMeta={pricesMeta}
             scrapedByProduct={scrapedByProduct}
             pantry={pantry}
             reloadingPrices={reloadingPrices}
             pricesNotice={pricesNotice}
             onReloadPrices={() => loadPricesJson(true)}
-            onApplyBestPrices={handleApplyBestScrapedPrices}
-            onSetPrice={handleSetPrice}
-            onResetOne={handleResetOnePrice}
-            onResetAll={handleResetAllPrices}
+            onTogglePriceSourceMode={handleTogglePriceSourceMode}
+            onSetManualPrice={handleSetManualPrice}
+            onSelectStore={handleSelectStoreForProduct}
+            onResetOne={handleResetOneManual}
+            onResetAllManual={handleResetAllManual}
             onUpdatePantry={handleUpdatePantry}
           />
         )}
@@ -604,7 +824,22 @@ export default function App() {
         open={customMealModalOpen}
         onClose={() => setCustomMealModalOpen(false)}
         onCreate={handleCreateCustomMeal}
-        customPrices={customPrices}
+        customPrices={effectivePrices}
+      />
+
+      <BjuCalculatorModal
+        open={bjuModalOpen}
+        onClose={() => setBjuModalOpen(false)}
+        onApply={handleApplyBjuNorm}
+      />
+
+      <QuickSnackModal
+        open={quickSnackModalOpen}
+        onClose={() => setQuickSnackModalOpen(false)}
+        onAddSnack={handleAddExtraSnack}
+        effectivePrices={effectivePrices}
+        totals={totals}
+        settings={settings}
       />
 
       {/* Mobile Bottom Navigation */}
