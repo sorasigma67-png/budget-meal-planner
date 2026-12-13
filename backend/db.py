@@ -208,13 +208,12 @@ def get_prices_payload(db_path: Path = DB_PATH) -> dict[str, Any]:
             item["price_change_pct"] = change_pct
 
             pid = item["product_id"]
-            entry = by_product.setdefault(pid, {"magnit": None, "monetka": None, "best": None})
             store = item["store"]
-            if store in ("magnit", "monetka"):
-                entry[store] = item
-            best = entry["best"]
-            if best is None or item["price_per_100g"] < best["price_per_100g"]:
-                entry["best"] = item
+            if store != "magnit":
+                continue
+            entry = by_product.setdefault(pid, {"magnit": None, "best": None})
+            entry["magnit"] = item
+            entry["best"] = item
 
     return {"items": items, "by_product": by_product}
 

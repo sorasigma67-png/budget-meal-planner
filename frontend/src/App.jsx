@@ -15,6 +15,7 @@ import { CATEGORIES, MEALS } from './data/meals.js';
 import {
   calcMealNutrition,
   calcPlanTotals,
+  normalizePriceSourceMode,
   parseStaticPricesJson,
   resolveEffectivePrices,
 } from './utils/nutrition.js';
@@ -36,7 +37,6 @@ const STORAGE_KEYS = {
   settings: 'ration_settings_v1',
   manualPrices: 'ration_manual_prices_v2',
   priceSourceMode: 'ration_price_source_mode_v2',
-  selectedStores: 'ration_selected_stores_v2',
   plan: 'ration_plan_v1',
   extraSnacks: 'ration_extra_snacks_v1',
   shoppingDays: 'ration_shopping_days_v1',
@@ -208,19 +208,14 @@ export default function App() {
     };
   });
 
-  // Separated price state: store mode/selection NEVER pollutes manualPrices
+  // Separated price state: Magnit store mode NEVER pollutes manualPrices
   const [manualPrices, setManualPrices] = useState(() => {
     const saved = readStorage(STORAGE_KEYS.manualPrices, {});
     return saved && typeof saved === 'object' ? saved : {};
   });
-  const [priceSourceMode, setPriceSourceMode] = useState(() => {
-    const saved = readStorage(STORAGE_KEYS.priceSourceMode, 'best_store');
-    return saved === 'base' ? 'base' : 'best_store';
-  });
-  const [selectedStoreByProduct, setSelectedStoreByProduct] = useState(() => {
-    const saved = readStorage(STORAGE_KEYS.selectedStores, {});
-    return saved && typeof saved === 'object' ? saved : {};
-  });
+  const [priceSourceMode, setPriceSourceMode] = useState(() =>
+    normalizePriceSourceMode(readStorage(STORAGE_KEYS.priceSourceMode, 'magnit'))
+  );
 
   const [blacklistedMealIds, setBlacklistedMealIds] = useState(() => {
     const saved = readStorage(STORAGE_KEYS.blacklistedMealIds, []);
@@ -254,10 +249,9 @@ export default function App() {
         PRODUCTS,
         scrapedByProduct,
         priceSourceMode,
-        selectedStoreByProduct,
         manualPrices
       ),
-    [scrapedByProduct, priceSourceMode, selectedStoreByProduct, manualPrices]
+    [scrapedByProduct, priceSourceMode, manualPrices]
   );
 
   const [plan, setPlan] = useState(() => {
@@ -331,10 +325,6 @@ export default function App() {
   useEffect(() => writeStorage(STORAGE_KEYS.settings, settings), [settings]);
   useEffect(() => writeStorage(STORAGE_KEYS.manualPrices, manualPrices), [manualPrices]);
   useEffect(() => writeStorage(STORAGE_KEYS.priceSourceMode, priceSourceMode), [priceSourceMode]);
-  useEffect(
-    () => writeStorage(STORAGE_KEYS.selectedStores, selectedStoreByProduct),
-    [selectedStoreByProduct]
-  );
   useEffect(() => writeStorage(STORAGE_KEYS.plan, plan), [plan]);
   useEffect(() => writeStorage(STORAGE_KEYS.extraSnacks, extraSnacks), [extraSnacks]);
   useEffect(() => writeStorage(STORAGE_KEYS.shoppingDays, shoppingDays), [shoppingDays]);
@@ -521,7 +511,7 @@ export default function App() {
     setManualPrices((prev) => ({ ...prev, [productId]: pricePer100g }));
   };
 
-  const handleSelectStoreForProduct = (productId, store) => {
+  const handleUseMagnitPrice = (productId) => {
     setPlannerHint(null);
     setManualPrices((prev) => {
       if (!(productId in prev)) return prev;
@@ -529,7 +519,7 @@ export default function App() {
       delete next[productId];
       return next;
     });
-    setSelectedStoreByProduct((prev) => ({ ...prev, [productId]: store }));
+    setPriceSourceMode('magnit');
   };
 
   const handleResetOneManual = (productId) => {
@@ -548,8 +538,7 @@ export default function App() {
 
   const handleTogglePriceSourceMode = () => {
     setPlannerHint(null);
-    setSelectedStoreByProduct({});
-    setPriceSourceMode((prev) => (prev === 'best_store' ? 'base' : 'best_store'));
+    setPriceSourceMode((prev) => (prev === 'magnit' ? 'base' : 'magnit'));
   };
 
   const handleUpdatePantry = (productId, entry) => {
@@ -588,7 +577,6 @@ export default function App() {
       settings,
       manualPrices,
       priceSourceMode,
-      selectedStoreByProduct,
       customMeals,
       blacklistedMealIds,
       pantry,
@@ -627,11 +615,8 @@ export default function App() {
     } else if (data.customPrices && typeof data.customPrices === 'object') {
       setManualPrices(data.customPrices);
     }
-    if (data.priceSourceMode === 'base' || data.priceSourceMode === 'best_store') {
-      setPriceSourceMode(data.priceSourceMode);
-    }
-    if (data.selectedStoreByProduct && typeof data.selectedStoreByProduct === 'object') {
-      setSelectedStoreByProduct(data.selectedStoreByProduct);
+    if (data.priceSourceMode !== undefined) {
+      setPriceSourceMode(normalizePriceSourceMode(data.priceSourceMode));
     }
     if (Array.isArray(data.blacklistedMealIds)) {
       setBlacklistedMealIds(data.blacklistedMealIds);
@@ -785,7 +770,6 @@ export default function App() {
             customPrices={effectivePrices}
             pantry={pantry}
             scrapedByProduct={scrapedByProduct}
-            selectedStoreByProduct={selectedStoreByProduct}
             extraSnacks={extraSnacks}
             checkedProducts={checkedProducts}
             onToggleChecked={handleToggleChecked}
@@ -802,7 +786,6 @@ export default function App() {
             effectivePrices={effectivePrices}
             manualPrices={manualPrices}
             priceSourceMode={priceSourceMode}
-            selectedStoreByProduct={selectedStoreByProduct}
             pricesMeta={pricesMeta}
             scrapedByProduct={scrapedByProduct}
             pantry={pantry}
@@ -811,7 +794,7 @@ export default function App() {
             onReloadPrices={() => loadPricesJson(true)}
             onTogglePriceSourceMode={handleTogglePriceSourceMode}
             onSetManualPrice={handleSetManualPrice}
-            onSelectStore={handleSelectStoreForProduct}
+            onUseMagnitPrice={handleUseMagnitPrice}
             onResetOne={handleResetOneManual}
             onResetAllManual={handleResetAllManual}
             onUpdatePantry={handleUpdatePantry}

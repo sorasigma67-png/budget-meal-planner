@@ -9,12 +9,10 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 STATE_FILES: dict[str, Path] = {
     "magnit": BACKEND_DIR / "state_magnit.json",
-    "monetka": BACKEND_DIR / "state_monetka.json",
 }
 
 STORE_URLS: dict[str, str] = {
     "magnit": "https://magnit.ru/",
-    "monetka": "https://www.monetka.ru/",
 }
 
 

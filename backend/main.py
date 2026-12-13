@@ -21,13 +21,12 @@ from .db import (
 )
 from .scrapers.catalog_rules import CATALOG_RULES
 from .scrapers.magnit import MagnitScraper
-from .scrapers.monetka import MonetkaScraper
 from .scrapers.session import session_manager
 
 
 class ScrapeRunRequest(BaseModel):
-    stores: list[Literal["magnit", "monetka"]] = Field(
-        default_factory=lambda: ["magnit", "monetka"]
+    stores: list[Literal["magnit"]] = Field(
+        default_factory=lambda: ["magnit"]
     )
     product_ids: list[str] | None = None
     debug: bool = True
@@ -209,7 +208,7 @@ def api_scraper_status() -> dict[str, Any]:
 
 
 @app.post("/api/scrapers/setup/{store}")
-async def api_setup_store(store: Literal["magnit", "monetka"]) -> dict[str, Any]:
+async def api_setup_store(store: Literal["magnit"]) -> dict[str, Any]:
     try:
         res = await session_manager.start_setup(store)
         job_state.append_log(
@@ -221,7 +220,7 @@ async def api_setup_store(store: Literal["magnit", "monetka"]) -> dict[str, Any]
 
 
 @app.post("/api/scrapers/setup/{store}/confirm")
-async def api_confirm_setup(store: Literal["magnit", "monetka"]) -> dict[str, Any]:
+async def api_confirm_setup(store: Literal["magnit"]) -> dict[str, Any]:
     try:
         res = await session_manager.confirm_setup(store)
         if res.get("saved"):
@@ -256,7 +255,6 @@ async def api_run_scrapers(body: ScrapeRunRequest) -> dict[str, Any]:
     async def worker() -> None:
         scraper_map = {
             "magnit": MagnitScraper,
-            "monetka": MonetkaScraper,
         }
         try:
             for store in stores:

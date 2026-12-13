@@ -9,13 +9,17 @@ export function getProductPrice(product, customPrices = {}) {
   return product.pricePer100g;
 }
 
+export function normalizePriceSourceMode(raw) {
+  return raw === 'base' ? 'base' : 'magnit';
+}
+
 export function resolveEffectivePrices(
   products,
   scrapedByProduct = {},
-  priceSourceMode = 'best_store',
-  selectedStoreByProduct = {},
+  priceSourceMode = 'magnit',
   manualPrices = {}
 ) {
+  const mode = normalizePriceSourceMode(priceSourceMode);
   const out = {};
   for (const product of products) {
     const pid = product.id;
@@ -25,14 +29,8 @@ export function resolveEffectivePrices(
       continue;
     }
 
-    const chosenStore = selectedStoreByProduct?.[pid];
-    if (chosenStore && scrapedByProduct?.[pid]?.[chosenStore]?.price_per_100g > 0) {
-      out[pid] = scrapedByProduct[pid][chosenStore].price_per_100g;
-      continue;
-    }
-
-    if (priceSourceMode === 'best_store' && scrapedByProduct?.[pid]?.best?.price_per_100g > 0) {
-      out[pid] = scrapedByProduct[pid].best.price_per_100g;
+    if (mode === 'magnit' && scrapedByProduct?.[pid]?.magnit?.price_per_100g > 0) {
+      out[pid] = scrapedByProduct[pid].magnit.price_per_100g;
       continue;
     }
 
@@ -205,7 +203,6 @@ export function aggregateShoppingList(
   const {
     pantry = {},
     scrapedByProduct = {},
-    selectedStoreByProduct = {},
     extraSnacks = [],
   } = options;
   const byProduct = new Map();
@@ -259,10 +256,7 @@ export function aggregateShoppingList(
     const toBuyGrams = Math.max(0, Math.round(totalGrams - coveredGrams));
     const fullyInPantry = toBuyGrams === 0;
 
-    const chosenStore = selectedStoreByProduct?.[productId];
-    const activeScraped =
-      (chosenStore && scrapedByProduct?.[productId]?.[chosenStore]) ||
-      scrapedByProduct?.[productId]?.best;
+    const activeScraped = scrapedByProduct?.[productId]?.magnit ?? scrapedByProduct?.[productId]?.best;
 
     const hasScrapedPack =
       activeScraped &&
@@ -385,17 +379,8 @@ export function parseStaticPricesJson(rawJson) {
   for (const row of productsArr) {
     if (!row?.id) continue;
     const magnit = normalizeStaticStoreRecord(row.id, 'magnit', row.magnit);
-    const monetka = normalizeStaticStoreRecord(row.id, 'monetka', row.monetka);
-
-    let best = null;
-    if (magnit && monetka) {
-      best = magnit.price_per_100g <= monetka.price_per_100g ? magnit : monetka;
-    } else {
-      best = magnit ?? monetka;
-    }
-
-    if (best) {
-      byProduct[row.id] = { magnit, monetka, best };
+    if (magnit) {
+      byProduct[row.id] = { magnit, best: magnit };
     }
   }
 

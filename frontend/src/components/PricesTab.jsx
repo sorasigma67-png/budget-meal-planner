@@ -3,11 +3,6 @@ import { Home, RotateCcw, Search } from 'lucide-react';
 import { getProductPrice } from '../utils/nutrition.js';
 import PricesStatusCard from './PricesStatusCard.jsx';
 
-const STORE_LABELS = {
-  magnit: 'Магнит',
-  monetka: 'Монетка',
-};
-
 function PriceChangeBadge({ pct }) {
   if (typeof pct !== 'number' || !Number.isFinite(pct) || Math.abs(pct) < 0.5) {
     return null;
@@ -31,11 +26,11 @@ function PriceRow({
   product,
   effectivePrices,
   isManual,
-  selectedStore,
+  priceSourceMode,
   scrapedEntry,
   pantryEntry,
   onSetManualPrice,
-  onSelectStore,
+  onUseMagnitPrice,
   onResetOne,
   onUpdatePantry,
 }) {
@@ -86,9 +81,8 @@ function PriceRow({
     }
   };
 
-  const storeRecords = ['magnit', 'monetka']
-    .map((s) => scrapedEntry?.[s])
-    .filter(Boolean);
+  const magnitRec = scrapedEntry?.magnit ?? null;
+  const magnitActive = !isManual && priceSourceMode === 'magnit' && Boolean(magnitRec);
 
   return (
     <div className="px-4 py-3 space-y-2">
@@ -157,7 +151,7 @@ function PriceRow({
         </div>
       </div>
 
-      {/* Pantry ("Есть дома") + Store chips */}
+      {/* Pantry ("Есть дома") + Magnit chip */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -196,31 +190,29 @@ function PriceRow({
           </label>
         )}
 
-        {storeRecords.map((rec) => {
-          const isSelected =
-            !isManual &&
-            (selectedStore === rec.store ||
-              (!selectedStore && scrapedEntry?.best?.store === rec.store));
-          return (
-            <button
-              key={rec.store}
-              type="button"
-              onClick={() => onSelectStore(product.id, rec.store)}
-              title={`${rec.product_title} (${rec.raw_price} ₽) — выбрать цену этого магазина`}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] tabular-nums transition-colors cursor-pointer ${
-                isSelected
-                  ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/20'
-                  : 'bg-[#0F1115] border-[#262B36] text-[#949CAE] hover:text-[#E6EAF2]'
-              }`}
-            >
-              <span>{STORE_LABELS[rec.store] ?? rec.store}:</span>
-              <span className="font-semibold">
-                {rec.display_price} ₽/{rec.display_unit}
+        {magnitRec && (
+          <button
+            type="button"
+            onClick={() => onUseMagnitPrice(product.id)}
+            title={`${magnitRec.product_title} (${magnitRec.raw_price} ₽) — использовать цену Магнита`}
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] tabular-nums transition-colors cursor-pointer max-w-full ${
+              magnitActive
+                ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/20'
+                : 'bg-[#0F1115] border-[#262B36] text-[#949CAE] hover:text-[#E6EAF2]'
+            }`}
+          >
+            <span>Магнит:</span>
+            <span className="font-semibold">
+              {magnitRec.display_price} ₽/{magnitRec.display_unit}
+            </span>
+            <PriceChangeBadge pct={magnitRec.price_change_pct} />
+            {magnitRec.product_title && (
+              <span className="hidden sm:inline text-[#949CAE] truncate max-w-[200px]">
+                · {magnitRec.product_title}
               </span>
-              <PriceChangeBadge pct={rec.price_change_pct} />
-            </button>
-          );
-        })}
+            )}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -231,7 +223,6 @@ export default function PricesTab({
   effectivePrices,
   manualPrices,
   priceSourceMode,
-  selectedStoreByProduct,
   pricesMeta,
   scrapedByProduct,
   pantry,
@@ -240,7 +231,7 @@ export default function PricesTab({
   onReloadPrices,
   onTogglePriceSourceMode,
   onSetManualPrice,
-  onSelectStore,
+  onUseMagnitPrice,
   onResetOne,
   onResetAllManual,
   onUpdatePantry,
@@ -302,11 +293,11 @@ export default function PricesTab({
               product={product}
               effectivePrices={effectivePrices}
               isManual={typeof manualPrices[product.id] === 'number'}
-              selectedStore={selectedStoreByProduct?.[product.id]}
+              priceSourceMode={priceSourceMode}
               scrapedEntry={scrapedByProduct?.[product.id]}
               pantryEntry={pantry?.[product.id]}
               onSetManualPrice={onSetManualPrice}
-              onSelectStore={onSelectStore}
+              onUseMagnitPrice={onUseMagnitPrice}
               onResetOne={onResetOne}
               onUpdatePantry={onUpdatePantry}
             />

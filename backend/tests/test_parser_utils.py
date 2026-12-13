@@ -94,23 +94,23 @@ class TestParserUtils(unittest.TestCase):
             )
             db.upsert_price(
                 {
-                    "product_id": "cottage_cheese_5",
-                    "store": "monetka",
-                    "product_title": "Творог 5% 180 г",
-                    "raw_price": 63,
-                    "weight_grams": 180,
+                    "product_id": "chicken_fillet",
+                    "store": "magnit",
+                    "product_title": "Филе куриное 1000г",
+                    "raw_price": 400.0,
+                    "weight_grams": 1000.0,
                     "units_count": None,
-                    "price_per_100g": 35.0,
-                    "display_price": 35.0,
+                    "price_per_100g": 40.0,
+                    "display_price": 40.0,
                     "display_unit": "100 г",
-                    "url": "https://www.monetka.ru/p/2",
+                    "url": "https://magnit.ru/p/2",
                     "source": "xhr",
                 },
                 db_path=tmp_db,
             )
             payload = db.get_prices_payload(tmp_db)
             self.assertEqual(len(payload["items"]), 2)
-            self.assertEqual(payload["by_product"]["cottage_cheese_5"]["best"]["store"], "monetka")
+            self.assertEqual(payload["by_product"]["cottage_cheese_5"]["best"]["store"], "magnit")
 
         client = TestClient(app)
         resp = client.get("/api/health")
@@ -175,11 +175,11 @@ class TestParserUtils(unittest.TestCase):
             self.assertEqual(item["prev_price_per_100g"], 50.0)
             self.assertEqual(item["price_change_pct"], -12.0)
 
-            # Price increase +8% (from 50 to 54 on another store)
+            # Price increase +8% (from 50 to 54)
             db.upsert_price(
                 {
                     "product_id": "chicken_fillet",
-                    "store": "monetka",
+                    "store": "magnit",
                     "product_title": "Филе 1000г",
                     "raw_price": 500.0,
                     "weight_grams": 1000.0,
@@ -195,7 +195,7 @@ class TestParserUtils(unittest.TestCase):
             db.upsert_price(
                 {
                     "product_id": "chicken_fillet",
-                    "store": "monetka",
+                    "store": "magnit",
                     "product_title": "Филе 1000г",
                     "raw_price": 540.0,
                     "weight_grams": 1000.0,
@@ -209,7 +209,7 @@ class TestParserUtils(unittest.TestCase):
                 db_path=tmp_db,
             )
             payload2 = db.get_prices_payload(tmp_db)
-            cf = payload2["by_product"]["chicken_fillet"]["monetka"]
+            cf = payload2["by_product"]["chicken_fillet"]["magnit"]
             self.assertEqual(cf["price_change_pct"], 8.0)
 
     def test_stage2_endpoints_network_custom_meals_and_state(self):

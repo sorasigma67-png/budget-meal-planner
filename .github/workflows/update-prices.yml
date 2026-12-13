@@ -4,16 +4,6 @@ on:
   schedule:
     - cron: '0 4 */2 * *'
   workflow_dispatch:
-    inputs:
-      store:
-        description: 'Магазин для обновления'
-        required: true
-        default: 'all'
-        type: choice
-        options:
-          - all
-          - magnit
-          - monetka
 
 permissions:
   contents: write
@@ -36,12 +26,11 @@ jobs:
       - name: Install Playwright Chromium
         run: python -m playwright install chromium --with-deps
 
-      - name: Run price scraper
+      - name: Run Magnit price scraper
         env:
           PROXY_URL: ${{ secrets.PROXY_URL }}
           STATE_MAGNIT_B64: ${{ secrets.STATE_MAGNIT_B64 }}
-          STATE_MONETKA_B64: ${{ secrets.STATE_MONETKA_B64 }}
-        run: python scripts/update_prices.py --store "${{ inputs.store || 'all' }}"
+        run: python scripts/update_prices.py
 
       - name: Commit and push updated prices.json
         run: |
@@ -52,5 +41,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add frontend/public/prices.json
-          git commit -m "chore: auto-update store prices"
+          git commit -m "chore: auto-update Magnit prices"
           git push

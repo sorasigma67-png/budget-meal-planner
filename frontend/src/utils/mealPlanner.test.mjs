@@ -7,6 +7,7 @@ import {
   calcMealNutrition,
   calcPlanTotals,
   calculateBjuNorm,
+  normalizePriceSourceMode,
   parseStaticPricesJson,
   resolveEffectivePrices,
 } from './nutrition.js';
@@ -268,9 +269,9 @@ test('smart shopping list deducts pantry, rounds real scraped packs, and groups 
     },
     scrapedByProduct: {
       cottage_cheese_5: {
-        best: {
-          store: 'monetka',
-          product_title: 'Творог 5% Монетка 300г',
+        magnit: {
+          store: 'magnit',
+          product_title: 'Творог 5% Магнит 300г',
           weight_grams: 300,
           raw_price: 110,
         },
@@ -314,14 +315,6 @@ test('parseStaticPricesJson parses static prices.json, computes discounts and eg
           prev_price_per_100g: 42.0,
           url: 'https://magnit.ru/',
         },
-        monetka: {
-          name: 'Творог 5% 200г',
-          pack_price: 80,
-          weight_g: 200,
-          price_per_100g: 40.0,
-          prev_price_per_100g: 37.0,
-          url: 'https://www.monetka.ru/',
-        },
       },
       {
         id: 'eggs',
@@ -332,7 +325,6 @@ test('parseStaticPricesJson parses static prices.json, computes discounts and eg
           price_per_100g: 19.0,
           prev_price_per_100g: null,
         },
-        monetka: null,
       },
     ],
   };
@@ -343,7 +335,6 @@ test('parseStaticPricesJson parses static prices.json, computes discounts and eg
   assert.equal(cottage.best.store, 'magnit');
   assert.equal(cottage.magnit.display_unit, '100 г');
   assert.ok(cottage.magnit.price_change_pct < -12);
-  assert.ok(cottage.monetka.price_change_pct > 8);
 
   const eggs = parsed.byProduct.eggs;
   assert.equal(eggs.magnit.display_unit, '10 шт');
@@ -367,13 +358,17 @@ test('calculateBjuNorm computes Mifflin-St Jeor macros and resolveEffectivePrice
   const manualPrices = {};
   const effective = resolveEffectivePrices(
     PRODUCTS,
-    { chicken_fillet: { best: { price_per_100g: 35 } } },
-    'best_store',
-    {},
+    { chicken_fillet: { magnit: { price_per_100g: 35 } } },
+    'magnit',
     manualPrices
   );
   assert.equal(effective.chicken_fillet, 35);
   assert.equal(Object.keys(manualPrices).length, 0);
+
+  // Legacy values migrate safely to magnit
+  assert.equal(normalizePriceSourceMode('best_store'), 'magnit');
+  assert.equal(normalizePriceSourceMode('legacy_store'), 'magnit');
+  assert.equal(normalizePriceSourceMode('base'), 'base');
 });
 
 test('extraSnacks integrate into totals, shopping list, and fit-day planner', () => {

@@ -23,59 +23,57 @@ class TestUpdatePricesCli(unittest.TestCase):
                         "url": "https://magnit.ru/",
                         "updated_at": "2026-12-10T00:00:00Z",
                     },
-                    "monetka": {
-                        "name": "Творог 5% 200г",
-                        "pack_price": 78.0,
-                        "weight_g": 200.0,
+                },
+                {
+                    "id": "chicken_fillet",
+                    "magnit": {
+                        "name": "Филе куриное 1000г",
+                        "pack_price": 390.0,
+                        "weight_g": 1000.0,
                         "price_per_100g": 39.0,
                         "prev_price_per_100g": None,
-                        "url": "https://www.monetka.ru/",
+                        "url": "https://magnit.ru/",
                         "updated_at": "2026-12-10T00:00:00Z",
                     },
-                }
+                },
             ],
         }
 
-        scraped = {
-            "magnit": [
-                {
-                    "product_id": "cottage_cheese_5",
-                    "product_title": "Творог Хорошее дело 5% 300г",
-                    "raw_price": 110.0,
-                    "weight_grams": 300.0,
-                    "price_per_100g": 36.67,
-                    "url": "https://magnit.ru/p/1",
-                    "updated_at": "2026-12-13T04:00:00Z",
-                }
-            ],
-            "monetka": [],  # Simulate 403 / timeout failure
-        }
-        errors = {
-            "magnit": [],
-            "monetka": ["cottage_cheese_5: защита/капча (http 403)"],
-        }
+        scraped = [
+            {
+                "product_id": "cottage_cheese_5",
+                "product_title": "Творог Хорошее дело 5% 300г",
+                "raw_price": 110.0,
+                "weight_grams": 300.0,
+                "price_per_100g": 36.67,
+                "url": "https://magnit.ru/p/1",
+                "updated_at": "2026-12-13T04:00:00Z",
+            }
+        ]
+        errors = ["chicken_fillet: таймаут"]
 
         merged = merge_prices_json(
             existing_data=existing,
-            scraped_by_store=scraped,
-            errors_by_store=errors,
-            requested_stores=["magnit", "monetka"],
-            total_rules_count=1,
+            scraped_records=scraped,
+            errors=errors,
+            total_rules_count=2,
             now_iso="2026-12-13T04:00:00Z",
         )
 
         by_id = {p["id"]: p for p in merged["products"]}
         cottage = by_id["cottage_cheese_5"]
+        chicken = by_id["chicken_fillet"]
 
-        # Magnit updated and saved old price into prev_price_per_100g
+        # Updated product saves old price into prev_price_per_100g
         self.assertEqual(cottage["magnit"]["price_per_100g"], 36.67)
         self.assertEqual(cottage["magnit"]["prev_price_per_100g"], 42.0)
 
-        # Monetka failed -> NEVER zeroed out, old data preserved
-        self.assertEqual(cottage["monetka"]["price_per_100g"], 39.0)
-        self.assertEqual(merged["meta"]["stores"]["magnit"]["status"], "ok")
-        self.assertEqual(merged["meta"]["stores"]["monetka"]["status"], "cached")
-        self.assertEqual(len(merged["meta"]["stores"]["monetka"]["errors"]), 1)
+        # Failed product keeps old Magnit data intact (never zeroed out)
+        self.assertEqual(chicken["magnit"]["price_per_100g"], 39.0)
+        self.assertEqual(merged["meta"]["stores"]["magnit"]["status"], "partial")
+        self.assertEqual(merged["meta"]["stores"]["magnit"]["updated_count"], 1)
+        self.assertEqual(len(merged["meta"]["stores"]["magnit"]["errors"]), 1)
+        self.assertEqual(list(merged["meta"]["stores"].keys()), ["magnit"])
 
     def test_proxy_parser_and_b64_state_decode(self):
         cfg = parse_proxy_config("http://alice:secret@10.0.0.5:8080")

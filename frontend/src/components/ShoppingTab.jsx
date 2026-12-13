@@ -15,11 +15,6 @@ const HORIZONS = [
   { days: 7, label: '7 дней' },
 ];
 
-const STORE_LABELS = {
-  magnit: 'Магнит',
-  monetka: 'Монетка',
-};
-
 export default function ShoppingTab({
   plan,
   days,
@@ -29,7 +24,6 @@ export default function ShoppingTab({
   customPrices,
   pantry,
   scrapedByProduct,
-  selectedStoreByProduct,
   extraSnacks,
   checkedProducts,
   onToggleChecked,
@@ -50,7 +44,6 @@ export default function ShoppingTab({
       aggregateShoppingList(plan, days, mealsById, productsById, customPrices, {
         pantry,
         scrapedByProduct,
-        selectedStoreByProduct,
         extraSnacks,
       }),
     [
@@ -61,7 +54,6 @@ export default function ShoppingTab({
       customPrices,
       pantry,
       scrapedByProduct,
-      selectedStoreByProduct,
       extraSnacks,
     ]
   );
@@ -85,9 +77,7 @@ export default function ShoppingTab({
     for (const group of groupedToBuy) {
       lines.push(`▸ ${group.label} (${group.packCost} ₽)`);
       for (const item of group.items) {
-        const brandPart = item.storeTitle
-          ? ` [${STORE_LABELS[item.storeName] ?? item.storeName}: ${item.storeTitle}]`
-          : '';
+        const brandPart = item.storeTitle ? ` [Магнит: ${item.storeTitle}]` : '';
         const packPart = `${item.packsToBuy} уп. × ${formatWeight(item.realPackGrams)}`;
         const leftoverPart =
           item.leftoverGrams > 0 ? `, остаток ~${formatWeight(item.leftoverGrams)}` : '';
@@ -252,7 +242,7 @@ export default function ShoppingTab({
                             </span>
                             {item.storeTitle && (
                               <span className="text-[11px] text-emerald-400/90 truncate max-w-[240px]">
-                                ({STORE_LABELS[item.storeName] ?? item.storeName}: {item.storeTitle})
+                                (Магнит: {item.storeTitle})
                               </span>
                             )}
                           </div>
