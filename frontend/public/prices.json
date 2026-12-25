@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated_at": "2026-12-23T11:13:13.449401+00:00",
+    "updated_at": "2026-12-25T11:22:24.803396+00:00",
     "stores": {
       "magnit": {
         "status": "partial",
@@ -17,12 +17,12 @@
       "id": "chicken_fillet",
       "magnit": {
         "name": "Филе куриное в кляре",
-        "pack_price": 374.97,
+        "pack_price": 299.97,
         "weight_g": 1000.0,
-        "price_per_100g": 37.5,
-        "prev_price_per_100g": 39.0,
+        "price_per_100g": 30.0,
+        "prev_price_per_100g": 37.5,
         "url": "https://magnit.ru/search?term=%D1%84%D0%B8%D0%BB%D0%B5%20%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B5",
-        "updated_at": "2026-12-23T11:07:16.023357+00:00"
+        "updated_at": "2026-12-25T11:16:49.129553+00:00"
       }
     },
     {
@@ -34,7 +34,7 @@
         "price_per_100g": 54.0,
         "prev_price_per_100g": 50.4,
         "url": "https://magnit.ru/search?term=%D0%B1%D0%B5%D0%B4%D1%80%D0%BE%20%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D0%BE%D0%B5%20%D1%84%D0%B8%D0%BB%D0%B5",
-        "updated_at": "2026-12-23T11:07:24.093878+00:00"
+        "updated_at": "2026-12-25T11:16:57.012764+00:00"
       }
     },
     {
@@ -46,19 +46,19 @@
         "price_per_100g": 14.08,
         "prev_price_per_100g": 14.72,
         "url": "https://magnit.ru/search?term=%D1%8F%D0%B9%D1%86%D0%B0%20%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D1%8B%D0%B5%20%D1%811",
-        "updated_at": "2026-12-23T11:07:32.412273+00:00"
+        "updated_at": "2026-12-25T11:17:05.948656+00:00"
       }
     },
     {
       "id": "cottage_cheese_5",
       "magnit": {
-        "name": "Творог Рассыпчатый Савушкин 5% 700г",
-        "pack_price": 279.99,
-        "weight_g": 700.0,
-        "price_per_100g": 40.0,
-        "prev_price_per_100g": 40.67,
+        "name": "Творог Нежный Савушкин 5% 125г",
+        "pack_price": 44.99,
+        "weight_g": 125.0,
+        "price_per_100g": 35.99,
+        "prev_price_per_100g": 40.0,
         "url": "https://magnit.ru/search?term=%D1%82%D0%B2%D0%BE%D1%80%D0%BE%D0%B3%205%25",
-        "updated_at": "2026-12-23T11:07:40.532453+00:00"
+        "updated_at": "2026-12-25T11:17:13.467941+00:00"
       }
     },
     {
@@ -70,19 +70,19 @@
         "price_per_100g": 34.66,
         "prev_price_per_100g": 48.0,
         "url": "https://magnit.ru/search?term=%D0%B9%D0%BE%D0%B3%D1%83%D1%80%D1%82%20%D0%B3%D1%80%D0%B5%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9",
-        "updated_at": "2026-12-23T11:07:49.023831+00:00"
+        "updated_at": "2026-12-25T11:17:20.712133+00:00"
       }
     },
     {
       "id": "kefir",
       "magnit": {
-        "name": "Кефир Агрокомплекс 2.5% 900мл",
-        "pack_price": 79.99,
+        "name": "Кефир Здоровье из Предгорья 2.5% 900г",
+        "pack_price": 83.99,
         "weight_g": 900.0,
-        "price_per_100g": 8.89,
-        "prev_price_per_100g": 8.11,
+        "price_per_100g": 9.33,
+        "prev_price_per_100g": 8.89,
         "url": "https://magnit.ru/search?term=%D0%BA%D0%B5%D1%84%D0%B8%D1%80%202.5%25",
-        "updated_at": "2026-12-23T11:07:58.316063+00:00"
+        "updated_at": "2026-12-25T11:17:29.750698+00:00"
       }
     },
     {
@@ -94,19 +94,19 @@
         "price_per_100g": 91.3,
         "prev_price_per_100g": 71.6,
         "url": "https://magnit.ru/search?term=%D1%82%D1%83%D0%BD%D0%B5%D1%86%20%D0%BA%D0%BE%D0%BD%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D1%8B%D0%B9",
-        "updated_at": "2026-12-23T11:08:07.946169+00:00"
+        "updated_at": "2026-12-25T11:17:38.637687+00:00"
       }
     },
     {
       "id": "canned_salmon",
       "magnit": {
-        "name": "Горбуша натуральная Вкусные Консервы 245г",
-        "pack_price": 272.99,
-        "weight_g": 245.0,
-        "price_per_100g": 111.42,
-        "prev_price_per_100g": 106.12,
+        "name": "Заливное Барс из горбуши 175г",
+        "pack_price": 239.99,
+        "weight_g": 175.0,
+        "price_per_100g": 137.14,
+        "prev_price_per_100g": 111.42,
         "url": "https://magnit.ru/search?term=%D0%B3%D0%BE%D1%80%D0%B1%D1%83%D1%88%D0%B0%20%D0%BA%D0%BE%D0%BD%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F",
-        "updated_at": "2026-12-23T11:08:17.488863+00:00"
+        "updated_at": "2026-12-25T11:17:46.786756+00:00"
       }
     },
     {
@@ -118,7 +118,7 @@
         "price_per_100g": 30.0,
         "prev_price_per_100g": 62.22,
         "url": "https://magnit.ru/search?term=%D1%84%D0%B8%D0%BB%D0%B5%20%D0%B8%D0%BD%D0%B4%D0%B5%D0%B9%D0%BA%D0%B8",
-        "updated_at": "2026-12-23T11:08:27.009624+00:00"
+        "updated_at": "2026-12-25T11:17:56.166990+00:00"
       }
     },
     {
@@ -130,7 +130,7 @@
         "price_per_100g": 8.4,
         "prev_price_per_100g": 11.13,
         "url": "https://magnit.ru/search?term=%D0%BA%D1%80%D1%83%D0%BF%D0%B0%20%D0%B3%D1%80%D0%B5%D1%87%D0%BD%D0%B5%D0%B2%D0%B0%D1%8F",
-        "updated_at": "2026-12-23T11:08:36.358932+00:00"
+        "updated_at": "2026-12-25T11:18:03.946013+00:00"
       }
     },
     {
@@ -142,7 +142,7 @@
         "price_per_100g": 6.75,
         "prev_price_per_100g": 13.0,
         "url": "https://magnit.ru/search?term=%D1%80%D0%B8%D1%81%20%D0%BA%D1%80%D1%83%D0%BF%D0%B0",
-        "updated_at": "2026-12-23T11:08:45.391255+00:00"
+        "updated_at": "2026-12-25T11:18:13.256952+00:00"
       }
     },
     {
@@ -154,7 +154,7 @@
         "price_per_100g": 12.0,
         "prev_price_per_100g": 10.8,
         "url": "https://magnit.ru/search?term=%D1%85%D0%BB%D0%BE%D0%BF%D1%8C%D1%8F%20%D0%BE%D0%B2%D1%81%D1%8F%D0%BD%D1%8B%D0%B5%20%D0%B3%D0%B5%D1%80%D0%BA%D1%83%D0%BB%D0%B5%D1%81",
-        "updated_at": "2026-12-23T11:08:54.392316+00:00"
+        "updated_at": "2026-12-25T11:18:21.649539+00:00"
       }
     },
     {
@@ -178,7 +178,7 @@
         "price_per_100g": 10.0,
         "prev_price_per_100g": 7.5,
         "url": "https://magnit.ru/search?term=%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%84%D0%B5%D0%BB%D1%8C",
-        "updated_at": "2026-12-23T11:09:19.969275+00:00"
+        "updated_at": "2026-12-25T11:18:45.252194+00:00"
       }
     },
     {
@@ -190,31 +190,31 @@
         "price_per_100g": 22.5,
         "prev_price_per_100g": 24.0,
         "url": "https://magnit.ru/search?term=%D1%87%D0%B5%D1%87%D0%B5%D0%B2%D0%B8%D1%86%D0%B0%20%D0%BA%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F",
-        "updated_at": "2026-12-23T11:09:29.514313+00:00"
+        "updated_at": "2026-12-25T11:18:54.506425+00:00"
       }
     },
     {
       "id": "banana",
       "magnit": {
-        "name": "Бананы",
-        "pack_price": 169.99,
+        "name": "Бананы мини",
+        "pack_price": 119.99,
         "weight_g": 1000.0,
-        "price_per_100g": 17.0,
-        "prev_price_per_100g": 12.0,
+        "price_per_100g": 12.0,
+        "prev_price_per_100g": 17.0,
         "url": "https://magnit.ru/search?term=%D0%B1%D0%B0%D0%BD%D0%B0%D0%BD%D1%8B",
-        "updated_at": "2026-12-23T11:09:37.927212+00:00"
+        "updated_at": "2026-12-25T11:19:03.336438+00:00"
       }
     },
     {
       "id": "apple",
       "magnit": {
-        "name": "Яблоки фасованные",
-        "pack_price": 62.99,
+        "name": "Яблоки Гала",
+        "pack_price": 85.83,
         "weight_g": 1000.0,
-        "price_per_100g": 6.3,
-        "prev_price_per_100g": 8.8,
+        "price_per_100g": 8.58,
+        "prev_price_per_100g": 6.3,
         "url": "https://magnit.ru/search?term=%D1%8F%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8",
-        "updated_at": "2026-12-23T11:09:47.751425+00:00"
+        "updated_at": "2026-12-25T11:19:12.293840+00:00"
       }
     },
     {
@@ -226,7 +226,7 @@
         "price_per_100g": 13.2,
         "prev_price_per_100g": 14.5,
         "url": "https://magnit.ru/search?term=%D0%BE%D0%B3%D1%83%D1%80%D1%86%D1%8B%20%D1%81%D0%B2%D0%B5%D0%B6%D0%B8%D0%B5",
-        "updated_at": "2026-12-23T11:09:57.034591+00:00"
+        "updated_at": "2026-12-25T11:19:21.222365+00:00"
       }
     },
     {
@@ -238,7 +238,7 @@
         "price_per_100g": 13.5,
         "prev_price_per_100g": 21.8,
         "url": "https://magnit.ru/search?term=%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D1%8B%20%D0%BF%D0%BE%D0%BC%D0%B8%D0%B4%D0%BE%D1%80%D1%8B%20%D1%81%D0%B2%D0%B5%D0%B6%D0%B8%D0%B5",
-        "updated_at": "2026-12-23T11:10:06.260301+00:00"
+        "updated_at": "2026-12-25T11:19:30.830995+00:00"
       }
     },
     {
@@ -250,7 +250,7 @@
         "price_per_100g": 18.0,
         "prev_price_per_100g": 12.0,
         "url": "https://magnit.ru/search?term=%D0%BA%D0%B0%D0%BF%D1%83%D1%81%D1%82%D0%B0%20%D0%B1%D0%B5%D0%BB%D0%BE%D0%BA%D0%BE%D1%87%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F",
-        "updated_at": "2026-12-23T11:10:16.122086+00:00"
+        "updated_at": "2026-12-25T11:19:40.139558+00:00"
       }
     },
     {
@@ -262,7 +262,7 @@
         "price_per_100g": 4.2,
         "prev_price_per_100g": 5.5,
         "url": "https://magnit.ru/search?term=%D0%BC%D0%BE%D1%80%D0%BA%D0%BE%D0%B2%D1%8C",
-        "updated_at": "2026-12-23T11:10:25.699224+00:00"
+        "updated_at": "2026-12-25T11:19:49.864056+00:00"
       }
     },
     {
@@ -274,7 +274,7 @@
         "price_per_100g": 4.2,
         "prev_price_per_100g": 5.2,
         "url": "https://magnit.ru/search?term=%D0%BB%D1%83%D0%BA%20%D1%80%D0%B5%D0%BF%D1%87%D0%B0%D1%82%D1%8B%D0%B9",
-        "updated_at": "2026-12-23T11:10:35.701829+00:00"
+        "updated_at": "2026-12-25T11:19:59.515029+00:00"
       }
     },
     {
@@ -286,7 +286,7 @@
         "price_per_100g": 40.0,
         "prev_price_per_100g": 42.5,
         "url": "https://magnit.ru/search?term=%D0%BE%D0%B2%D0%BE%D1%89%D0%B8%20%D0%B7%D0%B0%D0%BC%D0%BE%D1%80%D0%BE%D0%B6%D0%B5%D0%BD%D0%BD%D1%8B%D0%B5%20%D1%81%D0%BC%D0%B5%D1%81%D1%8C",
-        "updated_at": "2026-12-23T11:10:44.269492+00:00"
+        "updated_at": "2026-12-25T11:20:09.803528+00:00"
       }
     },
     {
@@ -298,7 +298,7 @@
         "price_per_100g": 36.0,
         "prev_price_per_100g": 79.5,
         "url": "https://magnit.ru/search?term=%D1%81%D1%8B%D1%80%20%D0%BF%D0%BE%D0%BB%D1%83%D1%82%D0%B2%D0%B5%D1%80%D0%B4%D1%8B%D0%B9%20%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9",
-        "updated_at": "2026-12-23T11:10:52.882555+00:00"
+        "updated_at": "2026-12-25T11:20:17.912634+00:00"
       }
     },
     {
@@ -310,7 +310,7 @@
         "price_per_100g": 16.36,
         "prev_price_per_100g": 20.83,
         "url": "https://magnit.ru/search?term=%D1%85%D0%BB%D0%B5%D0%B1%20%D1%86%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D0%BE%D0%B9",
-        "updated_at": "2026-12-23T11:11:02.414815+00:00"
+        "updated_at": "2026-12-25T11:20:27.263989+00:00"
       }
     },
     {
@@ -322,7 +322,7 @@
         "price_per_100g": 22.64,
         "prev_price_per_100g": 26.0,
         "url": "https://magnit.ru/search?term=%D0%BB%D0%B0%D0%B2%D0%B0%D1%88%20%D1%82%D0%BE%D0%BD%D0%BA%D0%B8%D0%B9",
-        "updated_at": "2026-12-23T11:11:12.314267+00:00"
+        "updated_at": "2026-12-25T11:20:36.111467+00:00"
       }
     },
     {
@@ -334,7 +334,7 @@
         "price_per_100g": 64.7,
         "prev_price_per_100g": 66.33,
         "url": "https://magnit.ru/search?term=%D0%B0%D1%80%D0%B0%D1%85%D0%B8%D1%81%D0%BE%D0%B2%D0%B0%D1%8F%20%D0%BF%D0%B0%D1%81%D1%82%D0%B0",
-        "updated_at": "2026-12-23T11:11:22.530209+00:00"
+        "updated_at": "2026-12-25T11:20:44.375177+00:00"
       }
     },
     {
@@ -346,7 +346,7 @@
         "price_per_100g": 13.0,
         "prev_price_per_100g": 14.0,
         "url": "https://magnit.ru/search?term=%D0%BC%D0%B0%D1%81%D0%BB%D0%BE%20%D0%BF%D0%BE%D0%B4%D1%81%D0%BE%D0%BB%D0%BD%D0%B5%D1%87%D0%BD%D0%BE%D0%B5",
-        "updated_at": "2026-12-23T11:11:33.818914+00:00"
+        "updated_at": "2026-12-25T11:20:54.395105+00:00"
       }
     },
     {
@@ -358,19 +358,19 @@
         "price_per_100g": 6.5,
         "prev_price_per_100g": 9.0,
         "url": "https://magnit.ru/search?term=%D0%BC%D0%BE%D0%BB%D0%BE%D0%BA%D0%BE%202.5%25",
-        "updated_at": "2026-12-23T11:11:42.573003+00:00"
+        "updated_at": "2026-12-25T11:21:03.048343+00:00"
       }
     },
     {
       "id": "sausages",
       "magnit": {
-        "name": "Сосиски Вязанка Молокуши Молочные 450г",
-        "pack_price": 167.99,
-        "weight_g": 450.0,
-        "price_per_100g": 37.33,
-        "prev_price_per_100g": 24.0,
+        "name": "Сосиски Сочинский МК Молочные Для всей семьи весовые",
+        "pack_price": 239.99,
+        "weight_g": 1000.0,
+        "price_per_100g": 24.0,
+        "prev_price_per_100g": 37.33,
         "url": "https://magnit.ru/search?term=%D1%81%D0%BE%D1%81%D0%B8%D1%81%D0%BA%D0%B8%20%D0%BC%D0%BE%D0%BB%D0%BE%D1%87%D0%BD%D1%8B%D0%B5",
-        "updated_at": "2026-12-23T11:11:51.515621+00:00"
+        "updated_at": "2026-12-25T11:21:11.749694+00:00"
       }
     },
     {
@@ -382,7 +382,7 @@
         "price_per_100g": 46.6,
         "prev_price_per_100g": 67.38,
         "url": "https://magnit.ru/search?term=%D1%82%D1%83%D1%88%D0%B5%D0%BD%D0%BA%D0%B0%20%D0%B3%D0%BE%D0%B2%D1%8F%D0%B4%D0%B8%D0%BD%D0%B0%20%D1%82%D1%83%D1%88%D0%B5%D0%BD%D0%B0%D1%8F",
-        "updated_at": "2026-12-23T11:12:03.402433+00:00"
+        "updated_at": "2026-12-25T11:21:20.795670+00:00"
       }
     },
     {
@@ -394,7 +394,7 @@
         "price_per_100g": 18.33,
         "prev_price_per_100g": 23.75,
         "url": "https://magnit.ru/search?term=%D1%84%D0%B0%D1%81%D0%BE%D0%BB%D1%8C%20%D0%BA%D0%BE%D0%BD%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%BD%D0%B0%D1%8F",
-        "updated_at": "2026-12-23T11:12:12.729312+00:00"
+        "updated_at": "2026-12-25T11:21:29.613867+00:00"
       }
     },
     {
@@ -406,7 +406,7 @@
         "price_per_100g": 11.11,
         "prev_price_per_100g": 14.0,
         "url": "https://magnit.ru/search?term=%D1%80%D1%8F%D0%B6%D0%B5%D0%BD%D0%BA%D0%B0",
-        "updated_at": "2026-12-23T11:12:22.992017+00:00"
+        "updated_at": "2026-12-25T11:21:39.847777+00:00"
       }
     },
     {
@@ -418,19 +418,19 @@
         "price_per_100g": 39.99,
         "prev_price_per_100g": 42.0,
         "url": "https://magnit.ru/search?term=%D1%85%D0%BB%D0%B5%D0%B1%D1%86%D1%8B%20%D1%86%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%D0%B7%D0%B5%D1%80%D0%BD%D0%BE%D0%B2%D1%8B%D0%B5",
-        "updated_at": "2026-12-23T11:12:32.956815+00:00"
+        "updated_at": "2026-12-25T11:21:47.925680+00:00"
       }
     },
     {
       "id": "cream_cheese",
       "magnit": {
-        "name": "Творожный сыр Profi Cheese 70% 380г",
-        "pack_price": 251.99,
-        "weight_g": 380.0,
-        "price_per_100g": 66.31,
-        "prev_price_per_100g": 64.28,
+        "name": "Сыр творожный Cream cheese Сливочный Violette 70% 400г",
+        "pack_price": 267.99,
+        "weight_g": 400.0,
+        "price_per_100g": 67.0,
+        "prev_price_per_100g": 66.31,
         "url": "https://magnit.ru/search?term=%D1%81%D1%8B%D1%80%20%D1%82%D0%B2%D0%BE%D1%80%D0%BE%D0%B6%D0%BD%D1%8B%D0%B9",
-        "updated_at": "2026-12-23T11:12:43.020967+00:00"
+        "updated_at": "2026-12-25T11:21:57.093321+00:00"
       }
     },
     {
@@ -454,7 +454,7 @@
         "price_per_100g": 26.66,
         "prev_price_per_100g": 29.67,
         "url": "https://magnit.ru/search?term=%D1%81%D0%BC%D0%B5%D1%82%D0%B0%D0%BD%D0%B0%2015%25",
-        "updated_at": "2026-12-23T11:13:02.556121+00:00"
+        "updated_at": "2026-12-25T11:22:15.715393+00:00"
       }
     },
     {
@@ -466,7 +466,7 @@
         "price_per_100g": 35.4,
         "prev_price_per_100g": 42.22,
         "url": "https://magnit.ru/search?term=%D1%84%D0%B0%D1%80%D1%88%20%D0%BA%D1%83%D1%80%D0%B8%D0%BD%D1%8B%D0%B9",
-        "updated_at": "2026-12-23T11:13:13.334905+00:00"
+        "updated_at": "2026-12-25T11:22:24.622274+00:00"
       }
     }
   ]
